@@ -5,6 +5,10 @@ and this project uses [semantic versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+
+`run --resume BATCH_ID` now reads batches saved without `--budget`, `--sampling-seed`, or both (#117).
+
 ## [0.2.0] - 2026-10-27
 
 ### Added

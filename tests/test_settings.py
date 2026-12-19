@@ -3,9 +3,34 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
+from hypothesis import given
+from hypothesis import strategies as st
 
 from echochain.coercion import ConfigError
-from echochain.settings import resolve_settings
+from echochain.settings import (
+    Settings,
+    resolve_settings,
+    settings_from_payload,
+    settings_payload,
+)
+
+
+@given(
+    st.builds(
+        Settings,
+        budget=st.none() | st.floats(min_value=0, max_value=1000),
+        sampling_seed=st.none() | st.integers(min_value=1, max_value=2**31 - 1),
+    )
+)
+def test_batch_settings_round_trip(settings: Settings) -> None:
+    assert settings_from_payload(settings_payload(settings), source="batch") == settings
+
+
+def test_required_batch_setting_rejects_null() -> None:
+    payload = settings_payload(Settings())
+    payload["max_cycles"] = None
+    with pytest.raises(ConfigError, match="max_cycles"):
+        settings_from_payload(payload, source="batch")
 
 
 def test_precedence_int_float_list_path_pins_and_start(tmp_path: Path) -> None:

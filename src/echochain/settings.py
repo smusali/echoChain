@@ -492,6 +492,8 @@ def _field(name: str) -> Field[Settings]:
 def _decode(key: str, value: object, source: str, path: Path | None) -> object:
     meta = _field(key).metadata
     kind = str(meta["kind"])
+    if value is None and kind.startswith("optional_"):
+        return None
     if kind == "strings":
         return _string_list(source, key, value)
     if kind == "pins":
@@ -500,15 +502,9 @@ def _decode(key: str, value: object, source: str, path: Path | None) -> object:
         return _bound_int(source, key, value, meta)
     if kind in {"float", "optional_float"}:
         return _bound_float(source, key, value, meta)
-    if kind == "path":
-        return _decode_path(source, key, value, path)
-    if kind == "optional_path":
-        if value is None:
-            return None
+    if kind in {"path", "optional_path"}:
         return _decode_path(source, key, value, path)
     if kind == "optional_str":
-        if value is None:
-            return None
         if key == "start":
             return _loose(source, key, value)
         return _plain(source, key, value)
