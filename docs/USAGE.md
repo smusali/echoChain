@@ -19,7 +19,7 @@ flowchart TD
 
 - `run` plans one cell, or a batch, and writes a run directory.
 - `config show` prints the resolved settings.
-- `models` checks the configured models against the OpenRouter catalog.
+- `models` checks the configured models against the OpenRouter catalog. Malformed entries for unrelated models are skipped.
 - `export RUN` prints a CSV table derived from `chain.jsonl`.
 - `analyze RUN` writes tables and figures. Repeat `RUN` to compare runs, and pass `--out DIR` to choose the directory.
 
