@@ -1,6 +1,7 @@
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
+import logging
+from collections.abc import Collection, Mapping, Sequence
 from typing import TYPE_CHECKING
 
 import httpx2
@@ -32,27 +33,50 @@ def check_models(
             raise ModelUnavailableError(f"{model_id} does not support {joined}")
 
 
-def parse_catalog(payload: Mapping[str, object]) -> dict[str, ModelRecord]:
-    from echochain.client import ModelCatalogError, ModelRecord
+def parse_catalog(
+    payload: Mapping[str, object], *, configured: Collection[str] | None = None
+) -> dict[str, ModelRecord]:
+    """Validate all entries unless the caller specifies which models it needs."""
+    from echochain.client import ModelCatalogError
 
     raw_models = payload.get("data")
     if not isinstance(raw_models, list):
         raise ModelCatalogError("model catalog is missing data")
     records: dict[str, ModelRecord] = {}
+    skipped = 0
     for entry in raw_models:
-        fields = _mapping(entry, "model catalog entry")
-        model_id = fields.get("id")
-        if not isinstance(model_id, str) or model_id == "":
-            raise ModelCatalogError("model catalog entry is missing id")
-        parameters = _parameter_names(fields.get("supported_parameters"), model_id)
-        records[model_id] = ModelRecord(
-            model_id=model_id,
-            parameters=parameters,
-            prompt_price=_price(fields.get("pricing"), "prompt"),
-            completion_price=_price(fields.get("pricing"), "completion"),
-            request_price=_price(fields.get("pricing"), "request"),
+        try:
+            record = _parse_entry(entry)
+        except ModelCatalogError:
+            model_id = entry.get("id") if isinstance(entry, dict) else None
+            if configured is None or (
+                isinstance(model_id, str) and model_id in configured
+            ):
+                raise
+            skipped += 1
+            continue
+        records[record.model_id] = record
+    if skipped:
+        logging.getLogger(__name__).debug(
+            "Skipped %d malformed model catalog entries", skipped
         )
     return records
+
+
+def _parse_entry(entry: object) -> ModelRecord:
+    from echochain.client import ModelCatalogError, ModelRecord
+
+    fields = _mapping(entry, "model catalog entry")
+    model_id = fields.get("id")
+    if not isinstance(model_id, str) or model_id == "":
+        raise ModelCatalogError("model catalog entry is missing id")
+    return ModelRecord(
+        model_id=model_id,
+        parameters=_parameter_names(fields.get("supported_parameters"), model_id),
+        prompt_price=_price(fields.get("pricing"), "prompt"),
+        completion_price=_price(fields.get("pricing"), "completion"),
+        request_price=_price(fields.get("pricing"), "request"),
+    )
 
 
 def fetch_catalog(
@@ -83,8 +107,10 @@ def fetch_catalog(
     finally:
         if owns:
             http.close()
-    parsed = parse_catalog(_mapping(loaded, "model catalog"))
-    return parsed
+    return parse_catalog(
+        _mapping(loaded, "model catalog"),
+        configured=(*settings.models, *settings.judge),
+    )
 
 
 def _mapping(value: object, label: str) -> dict[str, object]:
