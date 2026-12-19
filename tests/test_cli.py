@@ -1,11 +1,14 @@
 from __future__ import annotations
 
+from functools import partial
 from pathlib import Path
 
 import pytest
+from tests.conftest import GENERATOR, JUDGE, assert_valid_run, transport
 
 from echochain.cli import exit_code, main
 from echochain.records import TerminationReason
+from echochain.runner import execute, resume
 
 
 def test_exit_code_table() -> None:
@@ -45,6 +48,45 @@ def test_dry_run_prints_the_call_bound(
     captured = capsys.readouterr()
     assert "calls: 4\n" in captured.out
     assert "cost_upper_bound_usd: unknown\n" in captured.out
+
+
+def test_resume_batch_by_id_without_budget_or_sampling_seed(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    gate, _ = transport(stop_after=2)
+    monkeypatch.setattr("echochain.cli.execute", partial(execute, transport=gate))
+    args = [
+        "run",
+        "--start",
+        "Redis uses epoll",
+        "--model",
+        GENERATOR,
+        "--judge",
+        JUDGE,
+        "--judge-samples",
+        "1",
+        "--max-cycles",
+        "1",
+        "--repeats",
+        "3",
+        "--yes",
+        "--out",
+        "runs",
+    ]
+    assert main(args) == 130
+    batch = next(Path("runs").glob("*.batch.json"))
+    batch_id = batch.name.removesuffix(".batch.json")
+
+    resumed, calls = transport()
+    monkeypatch.setattr("echochain.cli.resume", partial(resume, transport=resumed))
+    assert main(["run", "--resume", batch_id, "--out", "runs"]) == 0
+    assert calls() == 4
+    manifests = list(Path("runs").glob("*/manifest.json"))
+    assert len(manifests) == 3
+    for manifest in manifests:
+        assert_valid_run(manifest.parent)
 
 
 def test_missing_selector_exits_2(capsys: pytest.CaptureFixture[str]) -> None:
