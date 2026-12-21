@@ -24,10 +24,10 @@ Dry-run the packaged seed:
 echochain run --config examples/echochain.toml --dry-run
 ```
 
-Run one live cycle:
+Run a live round trip (one answer-to-question step and one question-to-answer step):
 
 ```bash
-echochain run --start "Redis uses epoll for I/O" --max-cycles 1 --yes
+echochain run --start "Redis uses epoll for I/O" --max-cycles 2 --yes
 ```
 
 Summarize a finished run:
