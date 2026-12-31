@@ -682,7 +682,7 @@
 <p>These settings have no flag:</p>
 <ul>
 <li><code>base_url</code> (<code>OPENROUTER_API_BASE</code>) is the OpenRouter API root.</li>
-<li><code>deadline_seconds</code> (<code>ECHOCHAIN_DEADLINE_SECONDS</code>) is the per-call deadline.</li>
+<li><code>deadline_seconds</code> (<code>ECHOCHAIN_DEADLINE_SECONDS</code>) is the per-call deadline. A 429 or 402 wait can last longer than this deadline.</li>
 <li><code>confirm_above_usd</code> (<code>ECHOCHAIN_CONFIRM_ABOVE</code>) asks for <code>--yes</code> above this dry-run cost.</li>
 <li><code>http_referer</code> (<code>ECHOCHAIN_HTTP_REFERER</code>) and <code>title</code> (<code>ECHOCHAIN_TITLE</code>) are request headers.</li>
 <li><code>baseline</code> (<code>ECHOCHAIN_BASELINE</code>) is <code>off</code> or <code>neural</code>. The default is <code>off</code>.</li>
@@ -712,7 +712,7 @@
 <li><code>130</code> means the process was interrupted.</li>
 </ul>
 <h2 id="cost">Cost<a class="headerlink" href="#cost" title="Permanent link">&para;</a></h2>
-<p><code>--dry-run</code> estimates calls, prompt tokens, and USD from catalog prices. When the estimate is above <code>confirm_above_usd</code>, the run waits for <code>--yes</code>. A missing price makes the bound unknown, and a live run then also waits for <code>--yes</code>. When some prices are known, <code>--dry-run</code> prints the priced subtotal and names the unpriced models. <code>--budget</code> stops a live run at a USD cap and exits <code>3</code>.</p>
+<p><code>--dry-run</code> estimates calls, prompt tokens, and USD from catalog prices. When the estimate is above <code>confirm_above_usd</code>, the run waits for <code>--yes</code>. A missing price makes the bound unknown, and a live run then also waits for <code>--yes</code>. When some prices are known, <code>--dry-run</code> prints the priced subtotal and names the unpriced models. <code>--budget</code> stops a live run at a USD cap and exits <code>3</code>. Live cost uses <code>usage.cost</code> when the response includes it. When that field is missing, the run estimates cost from catalog prices and reported tokens, marks the cost as estimated, and warns once. If neither reported cost nor a catalog price is available and <code>--budget</code> is set, the run stops.</p>
 <h2 id="resume">Resume<a class="headerlink" href="#resume" title="Permanent link">&para;</a></h2>
 <p><code>--resume</code> rebuilds the run from <code>manifest.json</code>. It does not reread the seed file. The stored seed text, claims, models, temperatures, stop rule, and sampling seed stay in force. Client settings such as the API root and provider pins come from the current process. A manifest that recorded neural baseline models keeps those models. A run with no completed step resumes at step 1. A failed chat run can be resumed after the cause is fixed. An interrupted batch cell resumes from its own manifest, and a cell that never started uses the batch file.</p>
 <h2 id="data-handling">Data handling<a class="headerlink" href="#data-handling" title="Permanent link">&para;</a></h2>

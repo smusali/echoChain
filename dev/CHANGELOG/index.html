@@ -666,6 +666,8 @@ and this project uses <a href="https://semver.org/spec/v2.0.0.html">semantic ver
 <li>A missing catalog price now requires <code>--yes</code> before a live run starts.</li>
 <li>Chat API failures now record <code>generation_error</code> and print one line instead of a traceback.</li>
 <li>The lockfile now pins <code>filelock</code> 4.3.0 so the dependency audit stays clean.</li>
+<li>A 429 or 402 now waits for <code>Retry-After</code> even when that wait exceeds the per-call deadline.</li>
+<li><code>--budget</code> estimates cost from catalog prices when <code>usage.cost</code> is missing and stops if cost is unknown.</li>
 </ul>
 <h2 id="020-2026-10-27"><a href="https://github.com/smusali/echoChain/releases/tag/v0.2.0">0.2.0</a> - 2026-10-27<a class="headerlink" href="#020-2026-10-27" title="Permanent link">&para;</a></h2>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
