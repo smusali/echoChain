@@ -4,11 +4,19 @@ import random
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
 from dataclasses import dataclass
+from http import HTTPStatus
 from types import TracebackType
 from typing import Literal, Protocol, TypedDict
 
 import httpx2
-from openai import APIConnectionError, APIStatusError, Omit, OpenAI, omit
+from openai import (
+    APIConnectionError,
+    APIStatusError,
+    APITimeoutError,
+    Omit,
+    OpenAI,
+    omit,
+)
 from openai.types.chat import (
     ChatCompletionMessageParam,
     ChatCompletionSystemMessageParam,
@@ -25,6 +33,7 @@ from echochain.coercion import DataCollection, ProviderPin
 from echochain.settings import (
     Settings,
     load_api_key,
+    redact,
     request_headers,
 )
 
@@ -87,6 +96,10 @@ class CallDeadlineError(Exception):
 
 
 class InsufficientCreditsError(Exception):
+    pass
+
+
+class ProviderCallError(Exception):
     pass
 
 
@@ -278,9 +291,15 @@ class OpenRouterClient:
                 if limit is None or waits >= limit:
                     if exc.status_code == _CREDIT_STATUS:
                         raise InsufficientCreditsError(str(exc)) from exc
-                    raise
+                    raise ProviderCallError(_call_message(exc, model)) from exc
                 waits += 1
                 self._sleep(_pause_seconds(exc))
+            except CallDeadlineError as exc:
+                raise ProviderCallError(_call_message(exc, model)) from exc
+            except APITimeoutError as exc:
+                raise ProviderCallError(_call_message(exc, model)) from exc
+            except APIConnectionError as exc:
+                raise ProviderCallError(_call_message(exc, model)) from exc
 
     def _exchange(self, call: _Outbound) -> Completion:
         first, usable = self._once(call)
@@ -374,6 +393,26 @@ def _provider_body(pins: Mapping[str, ProviderPin], model: str) -> _ProviderExtr
     if pin.zdr is not None:
         body["zdr"] = pin.zdr
     return {"provider": body}
+
+
+def _call_message(exc: BaseException, model: str) -> str:
+    if isinstance(exc, APIStatusError):
+        phrase = _status_phrase(exc.status_code)
+        status = f"{exc.status_code} {phrase}".strip()
+        line = f"OpenRouter returned {status} for {model}"
+        if exc.status_code in {401, 403}:
+            line = f"{line}; check OPENROUTER_API_KEY"
+        return redact(line)
+    if isinstance(exc, CallDeadlineError):
+        return redact(f"OpenRouter call deadline exceeded for {model}")
+    return redact(f"OpenRouter request failed for {model}")
+
+
+def _status_phrase(status: int) -> str:
+    try:
+        return HTTPStatus(status).phrase
+    except ValueError:
+        return ""
 
 
 def _wait_limit(status: int) -> int | None:

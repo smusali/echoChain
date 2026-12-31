@@ -5,6 +5,12 @@ and this project uses [semantic versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Fixed
+
+- A missing catalog price now requires `--yes` before a live run starts.
+- Chat API failures now record `generation_error` and print one line instead of a traceback.
+- The lockfile now pins `filelock` 4.3.0 so the dependency audit stays clean.
+
 ## [0.2.0] - 2026-10-27
 
 ### Added
