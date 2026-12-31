@@ -70,7 +70,7 @@ Settings resolve in this order:
 These settings have no flag:
 
 - `base_url` (`OPENROUTER_API_BASE`) is the OpenRouter API root.
-- `deadline_seconds` (`ECHOCHAIN_DEADLINE_SECONDS`) is the per-call deadline.
+- `deadline_seconds` (`ECHOCHAIN_DEADLINE_SECONDS`) is the per-call deadline. A 429 or 402 wait can last longer than this deadline.
 - `confirm_above_usd` (`ECHOCHAIN_CONFIRM_ABOVE`) asks for `--yes` above this dry-run cost.
 - `http_referer` (`ECHOCHAIN_HTTP_REFERER`) and `title` (`ECHOCHAIN_TITLE`) are request headers.
 - `baseline` (`ECHOCHAIN_BASELINE`) is `off` or `neural`. The default is `off`.
@@ -105,7 +105,7 @@ Each run is a directory under `--out`. The directory name is a UTC timestamp and
 
 ## Cost
 
-`--dry-run` estimates calls, prompt tokens, and USD from catalog prices. When the estimate is above `confirm_above_usd`, the run waits for `--yes`. A missing price makes the bound unknown, and a live run then also waits for `--yes`. When some prices are known, `--dry-run` prints the priced subtotal and names the unpriced models. `--budget` stops a live run at a USD cap and exits `3`.
+`--dry-run` estimates calls, prompt tokens, and USD from catalog prices. When the estimate is above `confirm_above_usd`, the run waits for `--yes`. A missing price makes the bound unknown, and a live run then also waits for `--yes`. When some prices are known, `--dry-run` prints the priced subtotal and names the unpriced models. `--budget` stops a live run at a USD cap and exits `3`. Live cost uses `usage.cost` when the response includes it. When that field is missing, the run estimates cost from catalog prices and reported tokens, marks the cost as estimated, and warns once. If neither reported cost nor a catalog price is available and `--budget` is set, the run stops.
 
 ## Resume
 

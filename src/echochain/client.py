@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import logging
 import random
 import time
 from collections.abc import Callable, Iterator, Mapping, Sequence
@@ -44,7 +45,8 @@ _CONNECT_TIMEOUT_SECONDS = 5.0
 _MAX_ATTEMPTS = 3
 _RETRY_BASE_SECONDS = 0.5
 _RETRY_CAP_SECONDS = 8.0
-_RETRY_STATUSES = frozenset({408, 409, 429})
+_RETRY_STATUSES = frozenset({408, 409})
+_LOGGER = logging.getLogger(__name__)
 _RATE_LIMIT_STATUS = 429
 _CREDIT_STATUS = 402
 _RATE_LIMIT_WAITS = 5
@@ -66,6 +68,8 @@ class Usage:
     prompt_tokens: int
     completion_tokens: int
     cost: float
+    cost_estimated: bool = False
+    cost_known: bool = True
 
 
 @dataclass(frozen=True)
@@ -100,6 +104,10 @@ class InsufficientCreditsError(Exception):
 
 
 class ProviderCallError(Exception):
+    pass
+
+
+class UnknownCostError(Exception):
     pass
 
 
@@ -206,10 +214,13 @@ class OpenRouterClient:
         transport: httpx2.BaseTransport | None = None,
         deadline: float | None = None,
         sleep: Callable[[float], None] | None = None,
+        catalog: Mapping[str, ModelRecord] | None = None,
     ) -> None:
         self._api_key = api_key
         self._transport = transport
         self._sleep = time.sleep if sleep is None else sleep
+        self._catalog = catalog
+        self._cost_warned = False
         self._deadline_seconds = (
             settings.deadline_seconds if deadline is None else deadline
         )
@@ -320,8 +331,18 @@ class OpenRouterClient:
         started = time.perf_counter()
         response = _send(client, deadline, call, self._sleep)
         latency = time.perf_counter() - started
-        completion = _completion(response, call, latency)
+        completion = _completion(response, call, latency, self._catalog)
+        self._warn_cost(completion.usage)
         return completion, _usable(completion, _refused(response))
+
+    def _warn_cost(self, usage: Usage) -> None:
+        if self._cost_warned or not usage.cost_estimated:
+            return
+        self._cost_warned = True
+        if usage.cost_known:
+            _LOGGER.warning("usage.cost missing; estimating from catalog prices")
+            return
+        _LOGGER.warning("usage.cost missing and catalog price unavailable")
 
 
 def merge_attempts(attempts: Sequence[Completion]) -> Completion:
@@ -343,11 +364,15 @@ def merge_attempts(attempts: Sequence[Completion]) -> Completion:
     completion_tokens = 0
     cost = 0.0
     latency = 0.0
+    estimated = False
+    known = True
     for attempt in attempts:
         prompt_tokens += attempt.usage.prompt_tokens
         completion_tokens += attempt.usage.completion_tokens
         cost += attempt.usage.cost
         latency += attempt.latency_seconds
+        estimated = estimated or attempt.usage.cost_estimated
+        known = known and attempt.usage.cost_known
     return Completion(
         text=last.text,
         finish_reason=last.finish_reason,
@@ -359,6 +384,8 @@ def merge_attempts(attempts: Sequence[Completion]) -> Completion:
             prompt_tokens=prompt_tokens,
             completion_tokens=completion_tokens,
             cost=cost,
+            cost_estimated=estimated,
+            cost_known=known,
         ),
         latency_seconds=latency,
         temperature=last.temperature,
@@ -520,7 +547,10 @@ def _timeout(remaining: float) -> httpx2.Timeout:
 
 
 def _completion(
-    response: ChatCompletion, call: _Outbound, latency: float
+    response: ChatCompletion,
+    call: _Outbound,
+    latency: float,
+    catalog: Mapping[str, ModelRecord] | None,
 ) -> Completion:
     if not response.choices:
         text = ""
@@ -540,7 +570,7 @@ def _completion(
         served_model=served,
         provider=_provider(response),
         generation_id=response.id,
-        usage=_usage(response.usage),
+        usage=_usage(response.usage, served, call.model, catalog),
         latency_seconds=latency,
         temperature=call.temperature,
         max_tokens=call.max_tokens,
@@ -583,24 +613,82 @@ def _provider(response: ChatCompletion) -> str | None:
     return None
 
 
-def _usage(value: CompletionUsage | None) -> Usage:
-    if value is None:
-        return Usage(prompt_tokens=0, completion_tokens=0, cost=0.0)
+def _usage(
+    value: CompletionUsage | None,
+    served: str,
+    requested: str,
+    catalog: Mapping[str, ModelRecord] | None,
+) -> Usage:
+    prompt_tokens = 0 if value is None else value.prompt_tokens
+    completion_tokens = 0 if value is None else value.completion_tokens
+    reported = None if value is None else _reported_cost(value)
+    if reported is not None:
+        return Usage(
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            cost=reported,
+        )
+    estimated = _catalog_cost(
+        catalog, served, requested, prompt_tokens, completion_tokens
+    )
+    if estimated is not None:
+        return Usage(
+            prompt_tokens=prompt_tokens,
+            completion_tokens=completion_tokens,
+            cost=estimated,
+            cost_estimated=True,
+        )
     return Usage(
-        prompt_tokens=value.prompt_tokens,
-        completion_tokens=value.completion_tokens,
-        cost=_cost(value),
+        prompt_tokens=prompt_tokens,
+        completion_tokens=completion_tokens,
+        cost=0.0,
+        cost_estimated=True,
+        cost_known=False,
     )
 
 
-def _cost(value: CompletionUsage) -> float:
+def _reported_cost(value: CompletionUsage) -> float | None:
     extra = value.model_extra
     if extra is None:
-        return 0.0
+        return None
     raw = extra.get("cost")
     if isinstance(raw, bool) or not isinstance(raw, int | float):
-        return 0.0
+        return None
     return float(raw)
+
+
+def _catalog_cost(
+    catalog: Mapping[str, ModelRecord] | None,
+    served: str,
+    requested: str,
+    prompt_tokens: int,
+    completion_tokens: int,
+) -> float | None:
+    record = _price_record(catalog, served, requested)
+    if record is None or record.prompt_price is None or record.completion_price is None:
+        return None
+    request = 0.0 if record.request_price is None else record.request_price
+    return (
+        prompt_tokens * record.prompt_price
+        + completion_tokens * record.completion_price
+        + request
+    )
+
+
+def _price_record(
+    catalog: Mapping[str, ModelRecord] | None, served: str, requested: str
+) -> ModelRecord | None:
+    if catalog is None:
+        return None
+    if served:
+        found = catalog.get(served)
+        if (
+            found is not None
+            and found.prompt_price is not None
+            and found.completion_price is not None
+        ):
+            return found
+    return catalog.get(requested)
 
 
 def _to_openai(messages: Sequence[ChatMessage]) -> list[ChatCompletionMessageParam]:

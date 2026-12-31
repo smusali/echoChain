@@ -423,6 +423,11 @@
           "title": "Cost",
           "type": "number"
         },
+        "cost_estimated": {
+          "default": false,
+          "title": "Cost Estimated",
+          "type": "boolean"
+        },
         "error": {
           "anyOf": [
             {
@@ -582,6 +587,11 @@
     "cost": {
       "title": "Cost",
       "type": "number"
+    },
+    "cost_estimated": {
+      "default": false,
+      "title": "Cost Estimated",
+      "type": "boolean"
     },
     "finish_reason": {
       "title": "Finish Reason",

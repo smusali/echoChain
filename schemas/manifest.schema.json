@@ -272,6 +272,11 @@
       "title": "Cost",
       "type": "number"
     },
+    "cost_estimated": {
+      "default": false,
+      "title": "Cost Estimated",
+      "type": "boolean"
+    },
     "deadline_seconds": {
       "title": "Deadline Seconds",
       "type": "number"
