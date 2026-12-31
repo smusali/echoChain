@@ -652,7 +652,7 @@
 <li><code>--seeds PATH</code> reads a seed file. With no <code>--seed</code>, every seed in that file runs.</li>
 <li><code>--condition NAME</code> chooses a schedule. Repeat the flag to run several.</li>
 <li><code>--repeats N</code> repeats each seed and condition pair.</li>
-<li><code>--sampling-seed N</code> sets the base sampling seed.</li>
+<li><code>--sampling-seed N</code> sets the base sampling seed, from 1 to 2147483647.</li>
 <li><code>--top-p N</code> sets the nucleus sampling cutoff.</li>
 <li><code>--dry-run</code> prints call, token, and cost upper bounds and does not call a model.</li>
 <li><code>--yes</code> starts a run whose dry-run cost is above <code>confirm_above_usd</code>, or whose cost is unknown.</li>
@@ -660,12 +660,12 @@
 <li><code>--budget USD</code> stops the run at that cost.</li>
 <li><code>--model ID</code> adds a rotating model. Repeat the flag to replace the default list.</li>
 <li><code>--judge ID</code> adds a judge model. Repeat the flag to replace the default judge.</li>
-<li><code>--judge-samples N</code> is the number of judge samples per step.</li>
+<li><code>--judge-samples N</code> is the number of judge samples per step, from 1 to 99.</li>
 <li><code>--judge-temperature N</code> is the judge temperature.</li>
 <li><code>--temperature N</code> is the transform temperature.</li>
 <li><code>--max-cycles N</code> is the number of planned steps.</li>
 <li><code>--max-tokens N</code> is the completion token cap.</li>
-<li><code>--stop-score N</code> is the low fidelity threshold.</li>
+<li><code>--stop-score N</code> is the low fidelity threshold, from 1 to 10.</li>
 <li><code>--stop-consecutive N</code> is how many low scores stop a run. Zero means the threshold never stops the run.</li>
 <li><code>--provider SPEC</code> pins a model to providers, as <code>model=provider,provider|true</code>.</li>
 <li><code>--resume ID</code> continues a run id, a run directory, or a batch id.</li>
