@@ -435,6 +435,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Unreleased">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#fixed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Fixed
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -483,7 +500,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed" class="md-nav__link">
+  <a href="#fixed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -533,7 +550,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#fixed_1" class="md-nav__link">
+  <a href="#fixed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Fixed
@@ -644,6 +661,12 @@
 <p>The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>,
 and this project uses <a href="https://semver.org/spec/v2.0.0.html">semantic versioning</a>.</p>
 <h2 id="unreleased"><a href="https://github.com/smusali/echoChain/compare/v0.2.0...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<ul>
+<li>A missing catalog price now requires <code>--yes</code> before a live run starts.</li>
+<li>Chat API failures now record <code>generation_error</code> and print one line instead of a traceback.</li>
+<li>The lockfile now pins <code>filelock</code> 4.3.0 so the dependency audit stays clean.</li>
+</ul>
 <h2 id="020-2026-10-27"><a href="https://github.com/smusali/echoChain/releases/tag/v0.2.0">0.2.0</a> - 2026-10-27<a class="headerlink" href="#020-2026-10-27" title="Permanent link">&para;</a></h2>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
 <ul>
@@ -673,7 +696,7 @@ and this project uses <a href="https://semver.org/spec/v2.0.0.html">semantic ver
 <li>Runs no longer write <code>chain.csv</code>, so use <code>echochain export --format csv</code> instead.</li>
 <li>The <code>backoff</code> dependency.</li>
 </ul>
-<h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>An unparsable judge reply is stored as no score instead of ending the run.</li>
 <li>An empty or truncated reply is retried once instead of being recorded as an answer.</li>
@@ -690,7 +713,7 @@ and this project uses <a href="https://semver.org/spec/v2.0.0.html">semantic ver
 <li>Rotating models are current OpenRouter snapshots, and the judge is GPT-4.1 mini.</li>
 <li>Each saved cycle records the requested model and the model that served it.</li>
 </ul>
-<h3 id="fixed_1">Fixed<a class="headerlink" href="#fixed_1" title="Permanent link">&para;</a></h3>
+<h3 id="fixed_2">Fixed<a class="headerlink" href="#fixed_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>A fresh install no longer fails on a missing <code>httpx</code> import.</li>
 <li><code>--help</code> and <code>--version</code> work without an API key.</li>
