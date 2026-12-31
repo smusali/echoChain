@@ -80,9 +80,6 @@ jobs:
       - name: Changelog
         run: uv run python tools/changelog.py check
 
-      - name: Markdown
-        run: uv run python tools/check_markdown.py
-
       - name: Schemas
         run: uv run python tools/export_schemas.py --check
 

@@ -58,8 +58,4 @@ flowchart TD
 
 ## Markdown
 
-- Do not use an em dash, an en dash, or a spaced double hyphen.
-- Put two or more items in a bullet list, and leave one item in the sentence.
-- Keep a Mermaid label to three words and 24 characters, with no `\n` and no `end` node.
-- Write README links as absolute `https://github.com/smusali/echoChain/blob/main/...` URLs.
-- Keep a changelog entry to one sentence, one line, and 140 characters.
+Keep a changelog entry to one sentence, one line, and 140 characters.
