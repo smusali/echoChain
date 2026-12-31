@@ -395,6 +395,7 @@ class Recorder:
         self._directory = directory
         self.manifest = manifest
         self._rows: list[Row] = list(prior or ())
+        self._generation_failures = 0
         self._stack = ExitStack()
         mode = "a" if prior is not None else "w"
         try:
@@ -439,10 +440,22 @@ class Recorder:
         self.manifest.error = None if error is None else redact(error)
         self._commit()
 
-    def fail(self, exc: BaseException) -> None:
+    def fail(
+        self,
+        exc: BaseException,
+        *,
+        reason: TerminationReason | None = None,
+        message: str | None = None,
+    ) -> None:
         self.manifest.status = RunStatus.failed
         self.manifest.ended_at = utc_now()
-        self.manifest.error = redact(f"{type(exc).__name__}: {exc}")
+        self.manifest.termination_reason = reason
+        if message is None:
+            self.manifest.error = redact(f"{type(exc).__name__}: {exc}")
+        else:
+            self.manifest.error = redact(message)
+        if reason is TerminationReason.generation_error:
+            self._generation_failures += 1
         self._commit()
 
     def _commit(self) -> None:
@@ -480,11 +493,17 @@ class Recorder:
         self.manifest.cost = cost
         self.manifest.served_models = served
         self.manifest.providers = providers
-        self.manifest.errors = error_counts(self._rows)
+        counts = error_counts(self._rows)
+        self.manifest.errors = ErrorCounts(
+            generation=counts.generation + self._generation_failures,
+            judge=counts.judge,
+        )
         write_manifest(self._directory / "manifest.json", self.manifest)
 
 
 def _closed(manifest: Manifest) -> bool:
+    if manifest.status == RunStatus.failed:
+        return False
     if finished_reason(manifest.termination_reason):
         return True
     return (

@@ -23,6 +23,7 @@ from echochain.records import (
     EmptySeedError,
     Row,
     RunDataError,
+    RunStatus,
     TerminationReason,
     read_manifest,
     read_rows,
@@ -78,8 +79,10 @@ class UsageError(RuntimeError):
 def main(argv: list[str] | None = None) -> int:
     _configure_logging()
     raw = list(sys.argv[1:] if argv is None else argv)
+    verbose = False
     try:
         args = _parser().parse_args(_normalize(raw))
+        verbose = bool(args.verbose)
         return _dispatch(args)
     except (
         EmptySeedError,
@@ -97,8 +100,12 @@ def main(argv: list[str] | None = None) -> int:
         return _fail(str(exc), 1)
     except KeyboardInterrupt:
         return _EXIT_INTERRUPTED
-    except Exception:
-        logging.getLogger("echochain").exception("run failed")
+    except Exception as exc:
+        logger = logging.getLogger("echochain")
+        if verbose:
+            logger.exception("run failed")
+        else:
+            logger.error("%s", _error_line(exc))
         return 1
 
 
@@ -160,7 +167,7 @@ def _parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--verbose",
         action="store_true",
-        help="Print token counts and cost with each step.",
+        help="Print token counts, cost, and a traceback on unexpected failure.",
     )
     parser.add_argument("--config", type=Path, help="TOML settings file.")
     sub = parser.add_subparsers(dest="command", required=True)
@@ -276,6 +283,10 @@ def _run(args: argparse.Namespace, settings: Settings) -> int:
 
 
 def _report(finished: Finished) -> int:
+    manifest = read_manifest(finished.directory)
+    if manifest.status == RunStatus.failed and manifest.error:
+        print(redact(manifest.error), file=sys.stderr)
+        return 1
     code = exit_code(finished.reason)
     message = status_line(finished.directory, finished.reason)
     print(message, file=sys.stdout if code == 0 else sys.stderr)
@@ -350,6 +361,12 @@ def _configure_logging() -> None:
     logger.addHandler(handler)
     logger.setLevel(logging.INFO)
     logger.propagate = False
+
+
+def _error_line(exc: BaseException) -> str:
+    text = str(exc).splitlines()
+    detail = text[0] if text else type(exc).__name__
+    return redact(detail)
 
 
 def _fail(message: str, code: int) -> int:

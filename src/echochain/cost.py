@@ -38,6 +38,8 @@ class Estimate:
     calls: int
     tokens: int
     cost: float | None
+    known: float
+    unpriced: tuple[str, ...]
 
 
 def estimate(
@@ -46,39 +48,60 @@ def estimate(
     catalog: Mapping[str, ModelRecord] | None,
 ) -> Estimate:
     tokens = 0
-    cost = 0.0
+    known = 0.0
     priced = True
+    unpriced: list[str] = []
+    seen: set[str] = set()
     panel = len(settings.judge) * settings.judge_samples
     calls = 0
     for cell in cells:
-        step_tokens, step_cost = _bound_run(cell, settings, catalog)
+        step_tokens, step_cost, missing = _bound_run(cell, settings, catalog)
         tokens += step_tokens
+        known += step_cost
         calls += planned_calls(cell.condition.prompts, settings.max_cycles, panel)
-        if step_cost is None:
+        if missing:
             priced = False
-        else:
-            cost += step_cost
-    return Estimate(len(cells), calls, tokens, cost if priced else None)
+        for model in missing:
+            if model not in seen:
+                seen.add(model)
+                unpriced.append(model)
+    return Estimate(
+        len(cells),
+        calls,
+        tokens,
+        known if priced else None,
+        known,
+        tuple(unpriced),
+    )
 
 
 def render_estimate(bound: Estimate) -> str:
-    cost = "unknown" if bound.cost is None else f"{bound.cost:.6f}"
     return (
         f"runs: {bound.runs}\n"
         f"calls: {bound.calls}\n"
         f"tokens_upper_bound: {bound.tokens}\n"
-        f"cost_upper_bound_usd: {cost}\n"
+        f"cost_upper_bound_usd: {_cost_text(bound)}\n"
     )
+
+
+def _cost_text(bound: Estimate) -> str:
+    if bound.cost is not None:
+        return f"{bound.cost:.6f}"
+    if bound.known > 0:
+        names = ", ".join(bound.unpriced)
+        return f">= {bound.known:.6f} (unknown: {names})"
+    return "unknown"
 
 
 def _bound_run(
     cell: Work,
     settings: Settings,
     catalog: Mapping[str, ModelRecord] | None,
-) -> tuple[int, float | None]:
+) -> tuple[int, float, tuple[str, ...]]:
     tokens = 0
     cost = 0.0
-    known = True
+    missing: list[str] = []
+    seen: set[str] = set()
     first = 2 if cell.condition.prompts == "telephone" else 1
     for step in range(1, settings.max_cycles + 1):
         phase = phase_for(cell.condition.prompts, step)
@@ -87,7 +110,7 @@ def _bound_run(
         tokens += prompt_tokens + settings.max_tokens
         transform = _priced(_record(catalog, model), prompt_tokens, settings.max_tokens)
         if transform is None:
-            known = False
+            _note_unpriced(missing, seen, model)
         else:
             cost += transform
         kind = score_kind(phase)
@@ -98,12 +121,17 @@ def _bound_run(
             for _sample in range(settings.judge_samples * panels):
                 tokens += judge_prompt + settings.max_tokens
                 if unit is None:
-                    known = False
+                    _note_unpriced(missing, seen, judge)
                 else:
                     cost += unit
-    if not known:
-        return tokens, None
-    return tokens, cost
+    return tokens, cost, tuple(missing)
+
+
+def _note_unpriced(missing: list[str], seen: set[str], model: str) -> None:
+    if model in seen:
+        return
+    seen.add(model)
+    missing.append(model)
 
 
 def _model(condition: Condition, models: tuple[str, ...], step: int) -> str:

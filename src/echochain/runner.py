@@ -21,6 +21,7 @@ from echochain.client import (
     InsufficientCreditsError,
     ModelRecord,
     OpenRouterClient,
+    ProviderCallError,
     _ReuseTransport,
     check_models,
     fetch_catalog,
@@ -130,8 +131,8 @@ def execute(
     cells = plan_cells(settings)
     api_key = load_api_key()
     catalog = _catalog(api_key, settings, transport)
-    _confirm(cells, settings, catalog, yes=yes)
     check_models(catalog, (*settings.models, *settings.judge))
+    _confirm(cells, settings, catalog, yes=yes)
     batch_id = str(uuid.uuid4())
     _write_batch(settings, batch_id)
     scorer = _scorer(settings, None)
@@ -182,7 +183,13 @@ def _confirm(
     yes: bool,
 ) -> None:
     bound = estimate(tuple(_work(cell) for cell in cells), settings, catalog)
-    if bound.cost is None or bound.cost <= settings.confirm_above_usd or yes:
+    if yes:
+        return
+    if bound.cost is None:
+        names = ", ".join(bound.unpriced)
+        detail = f" (no price for {names})" if names else ""
+        raise RunError(f"estimated cost is unknown{detail}; pass --yes to start")
+    if bound.cost <= settings.confirm_above_usd:
         return
     raise RunError(
         f"estimated cost {bound.cost:.6f} USD exceeds "
@@ -336,6 +343,14 @@ def _drive(
                 message = redact(f"{type(exc).__name__}: {exc}").splitlines()[0]
                 recorder.finish(TerminationReason.insufficient_credits, message)
                 return TerminationReason.insufficient_credits
+            except ProviderCallError as exc:
+                message = redact(str(exc)).splitlines()[0]
+                recorder.fail(
+                    exc,
+                    reason=TerminationReason.generation_error,
+                    message=message,
+                )
+                return TerminationReason.generation_error
         recorder.finish(reason)
     return reason
 
@@ -500,6 +515,8 @@ def _stops(reason: TerminationReason) -> bool:
 
 
 def _closed(manifest: Manifest) -> bool:
+    if manifest.status == RunStatus.failed:
+        return False
     if finished_reason(manifest.termination_reason):
         return True
     return (

@@ -27,7 +27,7 @@ flowchart TD
 
 - `--config PATH` reads that TOML file instead of `./echochain.toml`.
 - `--quiet` hides step progress.
-- `--verbose` prints token counts and cost with each step.
+- `--verbose` prints token counts and cost with each step, and a traceback on unexpected failure.
 - `--help` prints command help and does not need an API key.
 - `--version` prints the package version and does not need an API key.
 
@@ -41,7 +41,7 @@ flowchart TD
 - `--sampling-seed N` sets the base sampling seed.
 - `--top-p N` sets the nucleus sampling cutoff.
 - `--dry-run` prints call, token, and cost upper bounds and does not call a model.
-- `--yes` starts a run whose dry-run cost is above `confirm_above_usd`.
+- `--yes` starts a run whose dry-run cost is above `confirm_above_usd`, or whose cost is unknown.
 - `--out DIR` is the directory that receives run folders.
 - `--budget USD` stops the run at that cost.
 - `--model ID` adds a rotating model. Repeat the flag to replace the default list.
@@ -98,18 +98,18 @@ Each run is a directory under `--out`. The directory name is a UTC timestamp and
 ## Exit codes
 
 - `0` means the cycle cap or the fidelity threshold was reached.
-- `1` means a runtime or API failure, including a generation error or a judge error.
+- `1` means a runtime or API failure, including a generation error or a judge error. Chat failures print one line on stderr.
 - `2` means a usage or configuration error.
 - `3` means the budget was exceeded or the account is out of credits.
 - `130` means the process was interrupted.
 
 ## Cost
 
-`--dry-run` estimates calls, prompt tokens, and USD from catalog prices. When the estimate is above `confirm_above_usd`, the run waits for `--yes`. `--budget` stops a live run at a USD cap and exits `3`. A missing price makes the bound `unknown`.
+`--dry-run` estimates calls, prompt tokens, and USD from catalog prices. When the estimate is above `confirm_above_usd`, the run waits for `--yes`. A missing price makes the bound unknown, and a live run then also waits for `--yes`. When some prices are known, `--dry-run` prints the priced subtotal and names the unpriced models. `--budget` stops a live run at a USD cap and exits `3`.
 
 ## Resume
 
-`--resume` rebuilds the run from `manifest.json`. It does not reread the seed file. The stored seed text, claims, models, temperatures, stop rule, and sampling seed stay in force. Client settings such as the API root and provider pins come from the current process. A manifest that recorded neural baseline models keeps those models. A run with no completed step resumes at step 1. An interrupted batch cell resumes from its own manifest, and a cell that never started uses the batch file.
+`--resume` rebuilds the run from `manifest.json`. It does not reread the seed file. The stored seed text, claims, models, temperatures, stop rule, and sampling seed stay in force. Client settings such as the API root and provider pins come from the current process. A manifest that recorded neural baseline models keeps those models. A run with no completed step resumes at step 1. A failed chat run can be resumed after the cause is fixed. An interrupted batch cell resumes from its own manifest, and a cell that never started uses the batch file.
 
 ## Data handling
 
