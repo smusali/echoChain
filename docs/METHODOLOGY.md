@@ -28,9 +28,17 @@ Two models that share a vendor family cannot sit in the same rotating set. The j
 
 `echochain analyze` reads runs that finished on the threshold or the cycle cap. It prints bootstrap curves of the score by step, a Kaplan-Meier curve of steps until the score stays at or below the threshold, the restricted mean of that time, and a log-rank comparison when more than one run is given. The survival table includes `termination_reason`. A run that is still running, or that ended on an error, is refused unless `--include-incomplete` is set, in which case that run is censored at the last observed step. The attractor fit regresses the last score on the first when a group has enough runs and the absolute slope is below 1.
 
+## Transmission
+
+`echochain transmit` asks whether a source-specific value is still recoverable after repeated rewrites. Each seed group expands into matched variants. Nested chains keep ordinary fidelity scores. After the chain text is stored, an isolated receiver sees a probed message and a question. The receiver never sees seed ids, hidden values, expected answers, judge results, or experiment metadata.
+
+The receiver conditions are transmitted, full-source, no-message, and swapped-message. Outcomes are correct, incorrect, abstain, malformed, missing, and failed. Failed and missing probes are censored. A no-message correct answer is credited to prior reconstruction. Message-dependent recovery lift is transmitted accuracy minus no-message accuracy. The full-source decoding gap is full-source accuracy minus transmitted accuracy.
+
+A collision is a receiver, probe, phase, condition, and step at which distinct source values are no longer distinguished. Mutual information is a decoder-dependent lower bound, not channel capacity. The estimate uses plug-in MI, a Miller-Madow correction, and a cap at the smaller of the two entropies. Confidence intervals resample matched groups.
+
 ## Limitations
 
-The score is a model judgment, not a fact check. A short chain can stop on the cycle cap before the threshold. Catalog prices can be missing, so a dry-run cost can be unknown and a live run then needs `--yes`. The lexical comparison does not measure meaning. The neural comparison depends on the pinned embedding and entailment models and is off unless requested.
+The score is a model judgment, not a fact check. A short chain can stop on the cycle cap before the threshold. Catalog prices can be missing, so a dry-run cost can be unknown and a live run then needs `--yes`. The lexical comparison does not measure meaning. The neural comparison depends on the pinned embedding and entailment models and is off unless requested. Recoverability depends on the receiver and the probe. Finite-sample MI is biased. A small sample does not rank models. Labeled illustrations in the docs are not measured live results.
 
 ## Built on
 

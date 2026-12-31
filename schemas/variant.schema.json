@@ -1,0 +1,89 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "answers": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Answers",
+      "type": "object"
+    },
+    "chain_dir": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Chain Dir"
+    },
+    "condition": {
+      "title": "Condition",
+      "type": "string"
+    },
+    "domain": {
+      "title": "Domain",
+      "type": "string"
+    },
+    "experiment_id": {
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "group_id": {
+      "title": "Group Id",
+      "type": "string"
+    },
+    "repeat_index": {
+      "title": "Repeat Index",
+      "type": "integer"
+    },
+    "run_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Run Id"
+    },
+    "scenario": {
+      "title": "Scenario",
+      "type": "string"
+    },
+    "text": {
+      "title": "Text",
+      "type": "string"
+    },
+    "values": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Values",
+      "type": "object"
+    },
+    "variant_id": {
+      "title": "Variant Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "experiment_id",
+    "group_id",
+    "variant_id",
+    "scenario",
+    "domain",
+    "values",
+    "text",
+    "answers",
+    "condition",
+    "repeat_index",
+    "chain_dir",
+    "run_id"
+  ],
+  "title": "VariantRecord",
+  "type": "object"
+}

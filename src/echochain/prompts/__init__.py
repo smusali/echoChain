@@ -13,6 +13,7 @@ _FILES = (
     ("judge_system", "judge_system.j2"),
     ("judge_user", "judge_user.j2"),
     ("answerability", "answerability_user.j2"),
+    ("probe", "probe.j2"),
 )
 
 
@@ -81,3 +82,4 @@ PARAPHRASE_TMPL = _ENV.from_string(_BODIES["paraphrase"])
 JUDGE_SYS = _BODIES["judge_system"]
 JUDGE_USER_TMPL = _ENV.from_string(_BODIES["judge_user"])
 ANSWERABILITY_USER_TMPL = _ENV.from_string(_BODIES["answerability"])
+PROBE_TMPL = _ENV.from_string(_BODIES["probe"])

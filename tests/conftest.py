@@ -17,6 +17,7 @@ from echochain.settings import Settings, resolve_settings
 
 GENERATOR = "vendor-a/model"
 JUDGE = "vendor-b/judge"
+RECEIVER = "vendor-c/receiver"
 _PARAMETERS = frozenset({"response_format", "seed", "temperature", "top_p"})
 
 
@@ -75,7 +76,7 @@ def settings_for(tmp_path: Path, **overrides: object) -> Settings:
 
 def catalog_body() -> dict[str, object]:
     data = []
-    for model_id in (GENERATOR, JUDGE):
+    for model_id in (GENERATOR, JUDGE, RECEIVER):
         data.append(
             {
                 "id": model_id,
@@ -88,6 +89,14 @@ def catalog_body() -> dict[str, object]:
             }
         )
     return {"data": data}
+
+
+def _probe_request(payload: dict[str, object]) -> bool:
+    raw = payload.get("response_format")
+    if not isinstance(raw, dict):
+        return False
+    schema = raw.get("json_schema")
+    return isinstance(schema, dict) and schema.get("name") == "probe_answer"
 
 
 def judge_text(user: str, *, score: int = 8) -> str:
@@ -121,6 +130,8 @@ def transport(
                         user = content
         if payload.get("response_format") is None:
             text = "Redis uses single-threaded event loops with epoll"
+        elif _probe_request(payload):
+            text = json.dumps({"status": "unknown", "value": ""})
         else:
             text = judge_text(user, score=score)
         model = payload.get("model")

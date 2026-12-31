@@ -36,6 +36,12 @@ Summarize a finished run:
 echochain analyze runs/RUN_ID
 ```
 
+Dry-run a counterfactual transmission experiment:
+
+```bash
+echochain transmit --seeds examples/handoff.toml --dry-run
+```
+
 Flags, configuration, output files, and exit codes are in the
 [usage guide](https://github.com/smusali/echoChain/blob/main/docs/USAGE.md).
 

@@ -9,6 +9,8 @@ and this project uses [semantic versioning](https://semver.org/spec/v2.0.0.html)
 
 - `analyze --include-incomplete` censors a run that did not stop on the threshold or the cycle cap.
 - Survival tables now include a `termination_reason` column.
+- `echochain transmit` runs matched counterfactual chains and isolated receiver probes.
+- `analyze --transmission` reports recoverability separately from ordinary fidelity.
 
 ### Changed
 

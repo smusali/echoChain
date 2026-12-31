@@ -40,6 +40,7 @@ nav:
   - Getting Started: index.md
   - Usage: USAGE.md
   - Methodology: METHODOLOGY.md
+  - Examples: https://github.com/smusali/echoChain/blob/main/examples/README.md
   - Project:
       - Changelog: CHANGELOG.md
       - Contributing: CONTRIBUTING.md

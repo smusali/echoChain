@@ -61,6 +61,38 @@ def test_missing_selector_exits_2(capsys: pytest.CaptureFixture[str]) -> None:
     assert "provide --start" in capsys.readouterr().err
 
 
+def test_run_rejects_experiment_seed_table(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    seeds = tmp_path / "handoff.toml"
+    seeds.write_text(
+        "\n".join(
+            (
+                "[[seeds]]",
+                'id = "database-retry"',
+                'domain = "distributed-systems"',
+                'text = "The fictional database Arvex permits 7 retries."',
+                "",
+            )
+        ),
+        encoding="utf-8",
+    )
+    code = main(
+        [
+            "run",
+            "--seeds",
+            str(seeds),
+            "--model",
+            "vendor-a/model",
+            "--judge",
+            "vendor-b/judge",
+            "--dry-run",
+        ]
+    )
+    assert code == 2
+    assert capsys.readouterr().err
+
+
 def test_help_lists_the_run_flags(capsys: pytest.CaptureFixture[str]) -> None:
     with pytest.raises(SystemExit) as caught:
         main(["run", "--help"])
@@ -82,6 +114,7 @@ def test_help_lists_the_run_flags(capsys: pytest.CaptureFixture[str]) -> None:
     top = capsys.readouterr().out
     assert "echochain" in top
     assert "analyze" in top
+    assert "transmit" in top
     assert "--quiet" in top
 
 

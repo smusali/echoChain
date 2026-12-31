@@ -32,6 +32,13 @@ Run one live cycle:
 echochain run --start "Redis uses epoll for I/O" --max-cycles 2 --yes
 ```
 
+Dry-run a transmission experiment from
+[examples/handoff.toml](https://github.com/smusali/echoChain/blob/main/examples/handoff.toml):
+
+```bash
+echochain transmit --seeds examples/handoff.toml --dry-run
+```
+
 Where to go next:
 
 - [Usage](USAGE.md) for commands, flags, configuration, output files, and exit codes.

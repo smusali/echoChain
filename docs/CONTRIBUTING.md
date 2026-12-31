@@ -35,11 +35,14 @@ Add a model by passing `--model` or by changing the default tuple in `src/echoch
 ```mermaid
 flowchart TD
   CLI["cli"] --> RUN["runner"]
+  CLI --> TX["transmission"]
   CLI --> COST["cost"]
   CLI --> REP["report"]
   RUN --> ENG["engine"]
   RUN --> REC["records"]
-  ENG --> CLIENT["client"]
+  TX --> ENG
+  TX --> CLIENT["client"]
+  ENG --> CLIENT
   ENG --> JUDGE["judge"]
   ENG --> DESIGN["design"]
   ENG --> BASE["baseline"]
@@ -47,6 +50,7 @@ flowchart TD
   REP --> REC
   CLIENT --> SET["settings"]
   RUN --> SET
+  TX --> SET
 ```
 
 ## Release

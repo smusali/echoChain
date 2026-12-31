@@ -14,7 +14,15 @@ def main() -> int:
         f"echochain/prompts/{path.name}"
         for path in sorted(Path("src/echochain/prompts").glob("*.j2"))
     ]
-    needed.extend(("echochain/py.typed", "echochain/seeds.toml"))
+    needed.extend(
+        (
+            "echochain/py.typed",
+            "echochain/seeds.toml",
+            "echochain/transmission/spec.py",
+            "echochain/transmission/run.py",
+            "echochain/transmission/analyze.py",
+        )
+    )
     missing = [name for name in needed if name not in names]
     if missing:
         print(f"wheel is missing {missing}")
