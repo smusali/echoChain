@@ -379,6 +379,33 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="https://github.com/smusali/echoChain/blob/main/examples/README.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
     
@@ -395,10 +422,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
             
   
   
@@ -416,8 +443,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -555,6 +582,10 @@ repository is <a href="https://github.com/smusali/echoChain">smusali/echoChain</
 </code></pre></div>
 <p>Run one live cycle:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a>echochain<span class="w"> </span>run<span class="w"> </span>--start<span class="w"> </span><span class="s2">"Redis uses epoll for I/O"</span><span class="w"> </span>--max-cycles<span class="w"> </span><span class="m">2</span><span class="w"> </span>--yes
+</code></pre></div>
+<p>Dry-run a transmission experiment from
+<a href="https://github.com/smusali/echoChain/blob/main/examples/handoff.toml">examples/handoff.toml</a>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a>echochain<span class="w"> </span>transmit<span class="w"> </span>--seeds<span class="w"> </span>examples/handoff.toml<span class="w"> </span>--dry-run
 </code></pre></div>
 <p>Where to go next:</p>
 <ul>

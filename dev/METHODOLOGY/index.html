@@ -379,6 +379,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#transmission" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Transmission
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#limitations" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -414,6 +425,33 @@
   
   
   
+    <li class="md-nav__item">
+      <a href="https://github.com/smusali/echoChain/blob/main/examples/README.md" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Examples
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+    
+      
+      
+  
+  
+  
+  
     
     
     
@@ -430,10 +468,10 @@
         
           
         
-        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_4" >
+        <input class="md-nav__toggle md-toggle md-toggle--indeterminate" type="checkbox" id="__nav_5" >
         
           
-          <label class="md-nav__link" for="__nav_4" id="__nav_4_label" tabindex="">
+          <label class="md-nav__link" for="__nav_5" id="__nav_5_label" tabindex="">
             
   
   
@@ -451,8 +489,8 @@
             <span class="md-nav__icon md-icon"></span>
           </label>
         
-        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_4_label" aria-expanded="false">
-          <label class="md-nav__title" for="__nav_4">
+        <nav class="md-nav" data-md-level="1" aria-labelledby="__nav_5_label" aria-expanded="false">
+          <label class="md-nav__title" for="__nav_5">
             <span class="md-nav__icon md-icon"></span>
             
   
@@ -590,8 +628,12 @@
 <p>Two models that share a vendor family cannot sit in the same rotating set. The judge panel is a separate model list. A step can call the judge more than once. The mean is missing when a reply does not parse, and the run stops if those failures exceed <code>max_judge_error_share</code> of the planned steps.</p>
 <h2 id="analysis">Analysis<a class="headerlink" href="#analysis" title="Permanent link">&para;</a></h2>
 <p><code>echochain analyze</code> reads runs that finished on the threshold or the cycle cap. It prints bootstrap curves of the score by step, a Kaplan-Meier curve of steps until the score stays at or below the threshold, the restricted mean of that time, and a log-rank comparison when more than one run is given. The survival table includes <code>termination_reason</code>. A run that is still running, or that ended on an error, is refused unless <code>--include-incomplete</code> is set, in which case that run is censored at the last observed step. The attractor fit regresses the last score on the first when a group has enough runs and the absolute slope is below 1.</p>
+<h2 id="transmission">Transmission<a class="headerlink" href="#transmission" title="Permanent link">&para;</a></h2>
+<p><code>echochain transmit</code> asks whether a source-specific value is still recoverable after repeated rewrites. Each seed group expands into matched variants. Nested chains keep ordinary fidelity scores. After the chain text is stored, an isolated receiver sees a probed message and a question. The receiver never sees seed ids, hidden values, expected answers, judge results, or experiment metadata.</p>
+<p>The receiver conditions are transmitted, full-source, no-message, and swapped-message. Outcomes are correct, incorrect, abstain, malformed, missing, and failed. Failed and missing probes are censored. A no-message correct answer is credited to prior reconstruction. Message-dependent recovery lift is transmitted accuracy minus no-message accuracy. The full-source decoding gap is full-source accuracy minus transmitted accuracy.</p>
+<p>A collision is a receiver, probe, phase, condition, and step at which distinct source values are no longer distinguished. Mutual information is a decoder-dependent lower bound, not channel capacity. The estimate uses plug-in MI, a Miller-Madow correction, and a cap at the smaller of the two entropies. Confidence intervals resample matched groups.</p>
 <h2 id="limitations">Limitations<a class="headerlink" href="#limitations" title="Permanent link">&para;</a></h2>
-<p>The score is a model judgment, not a fact check. A short chain can stop on the cycle cap before the threshold. Catalog prices can be missing, so a dry-run cost can be unknown and a live run then needs <code>--yes</code>. The lexical comparison does not measure meaning. The neural comparison depends on the pinned embedding and entailment models and is off unless requested.</p>
+<p>The score is a model judgment, not a fact check. A short chain can stop on the cycle cap before the threshold. Catalog prices can be missing, so a dry-run cost can be unknown and a live run then needs <code>--yes</code>. The lexical comparison does not measure meaning. The neural comparison depends on the pinned embedding and entailment models and is off unless requested. Recoverability depends on the receiver and the probe. Finite-sample MI is biased. A small sample does not rank models. Labeled illustrations in the docs are not measured live results.</p>
 <h2 id="built-on">Built on<a class="headerlink" href="#built-on" title="Permanent link">&para;</a></h2>
 <ul>
 <li>Claim-level scoring, after FActScore (Min et al., EMNLP 2023).</li>
