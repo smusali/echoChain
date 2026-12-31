@@ -30,7 +30,7 @@ from echochain.records import (
     read_rows,
 )
 from echochain.report import report
-from echochain.runner import Finished, RunError, dry_run, execute, resume
+from echochain.runner import Finished, RunError, _find_run, dry_run, execute, resume
 from echochain.settings import (
     MissingAPIKeyError,
     Settings,
@@ -48,6 +48,7 @@ _EXIT_INTERRUPTED = 130
 _COMMANDS = frozenset({"run", "config", "export", "analyze", "models"})
 _FORMAT = argparse.RawDescriptionHelpFormatter
 _CSV_FIELDS = ("cycle", "phase", "model", "served_model", "text", "score")
+_CSV_FORMULA = frozenset({"=", "+", "-", "@", "\t", "\r", "\n"})
 _SUCCESS = frozenset({TerminationReason.max_cycles, TerminationReason.threshold})
 _BUDGET = frozenset(
     {TerminationReason.budget_exceeded, TerminationReason.insufficient_credits}
@@ -144,7 +145,13 @@ def _dispatch(args: argparse.Namespace) -> int:
     if args.command == "export":
         return _export(args.directory)
     if args.command == "analyze":
-        return _analyze(args.directory, args.out)
+        settings = resolve_settings(config=args.config)
+        return _analyze(
+            args.directory,
+            args.out,
+            settings.out,
+            include_incomplete=bool(args.include_incomplete),
+        )
     overrides = _overrides(args) if args.command == "run" else None
     settings = resolve_settings(config=args.config, overrides=overrides)
     if args.command == "config":
@@ -188,8 +195,13 @@ def _parser() -> argparse.ArgumentParser:
     export.add_argument("directory", type=Path, metavar="RUN")
     export.add_argument("--format", default="csv", choices=("csv",))
     analyze = sub.add_parser("analyze", help="Summarize one or more finished runs.")
-    analyze.add_argument("directory", nargs="+", type=Path, metavar="RUN")
+    analyze.add_argument("directory", nargs="+", metavar="RUN")
     analyze.add_argument("--out", type=Path, help="Directory for tables and figures.")
+    analyze.add_argument(
+        "--include-incomplete",
+        action="store_true",
+        help="Censor runs that did not stop on the threshold or the cycle cap.",
+    )
     sub.add_parser("models", help="Check configured models against the catalog.")
     return parser
 
@@ -248,7 +260,9 @@ def _normalize(argv: list[str]) -> list[str]:
             continue
         rest.append(item)
         index += 1
-    if not rest or rest[0] not in _COMMANDS:
+    if rest and rest[0] in {"-h", "--help"}:
+        return [*leading, *rest]
+    if not rest or rest[0].startswith("-"):
         rest = ["run", *rest]
     return [*leading, *rest]
 
@@ -319,9 +333,12 @@ def _models(settings: Settings) -> int:
 
 
 def _export(directory: Path) -> int:
+    path = directory / "chain.jsonl"
+    if not path.is_file():
+        raise UsageError(f"chain.jsonl was not found in {directory}")
     rows = read_rows(directory)
     if not rows:
-        raise UsageError(f"chain.jsonl was not found in {directory}")
+        raise UsageError("chain.jsonl has no rows")
     writer = csv.DictWriter(sys.stdout, fieldnames=_CSV_FIELDS, lineterminator="\n")
     writer.writeheader()
     for row in rows:
@@ -329,13 +346,19 @@ def _export(directory: Path) -> int:
             {
                 "cycle": row.step,
                 "phase": row.phase.value,
-                "model": row.requested_model,
-                "served_model": row.served_model,
-                "text": row.output_text,
-                "score": _score(row),
+                "model": _csv_cell(row.requested_model),
+                "served_model": _csv_cell(row.served_model),
+                "text": _csv_cell(row.output_text),
+                "score": _csv_cell(_score(row)),
             }
         )
     return 0
+
+
+def _csv_cell(value: str) -> str:
+    if value[:1] in _CSV_FORMULA:
+        return f"'{value}"
+    return value
 
 
 def _score(row: Row) -> str:
@@ -345,9 +368,19 @@ def _score(row: Row) -> str:
     return str(statistics.mean(scores))
 
 
-def _analyze(directories: Sequence[Path], out: Path | None) -> int:
+def _analyze(
+    tokens: Sequence[str],
+    out: Path | None,
+    root: Path,
+    *,
+    include_incomplete: bool,
+) -> int:
+    directories = tuple(_find_run(token, root) for token in tokens)
     try:
-        print(report(directories, out=out), end="")
+        print(
+            report(directories, out=out, include_incomplete=include_incomplete),
+            end="",
+        )
     except AnalyzeError as exc:
         raise UsageError(str(exc)) from exc
     return 0

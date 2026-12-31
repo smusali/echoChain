@@ -334,6 +334,15 @@ def lexical_scorer() -> TextScorer:
     return _LexicalScorer()
 
 
+def require_neural() -> None:
+    try:
+        import sentence_transformers  # noqa: F401
+    except ImportError as exc:
+        raise BaselineUnavailable(
+            "baseline models are not installed; install the baseline extra"
+        ) from exc
+
+
 def load_scorer() -> TextScorer:
     """Load the pinned embedding and NLI models.
 

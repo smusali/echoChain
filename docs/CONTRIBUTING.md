@@ -53,8 +53,7 @@ flowchart TD
 
 1. Update `__version__` and `docs/CHANGELOG.md`.
 2. Tag `vX.Y.Z` on `main`.
-3. Publish the GitHub release. The release workflow builds the package and publishes it.
-4. The docs workflow deploys that version and points `latest` at it.
+3. Push the tag. The workflow builds, publishes, creates the GitHub release, and deploys that docs version.
 
 ## Markdown
 

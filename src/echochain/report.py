@@ -6,7 +6,15 @@ from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
-from echochain.records import Row, RunDataError, read_manifest, read_rows
+from echochain.records import (
+    Manifest,
+    Row,
+    RunDataError,
+    RunStatus,
+    TerminationReason,
+    read_manifest,
+    read_rows,
+)
 from echochain.stats import (
     AnalyzeError,
     attractor_fit,
@@ -63,6 +71,7 @@ _CURVE_HEADER = (
     "ci_low",
     "ci_high",
 )
+_PROTOCOL = frozenset({TerminationReason.threshold, TerminationReason.max_cycles})
 
 
 def report(
@@ -70,10 +79,14 @@ def report(
     *,
     out: Path | None = None,
     rng: random.Random | None = None,
+    include_incomplete: bool = False,
 ) -> str:
     if not directories:
         raise AnalyzeError("analyze needs at least one run")
-    runs = tuple(_load(directory) for directory in directories)
+    runs = tuple(
+        _load(directory, include_incomplete=include_incomplete)
+        for directory in directories
+    )
     generator = random.Random(0) if rng is None else rng  # noqa: S311
     survival_rng = random.Random(0) if rng is None else generator  # noqa: S311
     curves = _curve_lines(runs, generator)
@@ -90,7 +103,7 @@ def report(
     )
     rendered = text + "\n"
     if out is not None:
-        _write(out, curves, survival, comparisons, runs)
+        _write(out, curves, survival, comparisons, attractors, runs)
     return rendered
 
 
@@ -108,10 +121,11 @@ class _Run:
     time: int
     event: int
     tau: int
+    termination_reason: str
     points: tuple[_Point, ...]
 
 
-def _load(directory: Path) -> _Run:
+def _load(directory: Path, *, include_incomplete: bool) -> _Run:
     try:
         manifest = read_manifest(directory)
         rows = read_rows(directory)
@@ -119,12 +133,18 @@ def _load(directory: Path) -> _Run:
         raise AnalyzeError(str(exc)) from exc
     if not rows:
         raise AnalyzeError(f"{directory} has no rows")
+    complete = _complete(manifest)
+    if not complete and not include_incomplete:
+        raise AnalyzeError(_incomplete_message(manifest))
     cluster = manifest.seed_id if manifest.seed_id else manifest.run_id
     points = tuple(sorted((_point(row) for row in rows), key=lambda item: item.step))
-    observed_time, observed_event = _event_time(
-        points, manifest.stop_rule.threshold, manifest.stop_rule.consecutive
-    )
-    time, event = _cap(observed_time, observed_event, manifest.max_cycles)
+    if complete:
+        observed_time, observed_event = _event_time(
+            points, manifest.stop_rule.threshold, manifest.stop_rule.consecutive
+        )
+        time, event = _cap(observed_time, observed_event, manifest.max_cycles)
+    else:
+        time, event = points[-1].step, 0
     return _Run(
         run_id=manifest.run_id,
         condition=manifest.condition,
@@ -132,7 +152,31 @@ def _load(directory: Path) -> _Run:
         time=time,
         event=event,
         tau=manifest.max_cycles,
+        termination_reason=_reason_label(manifest),
         points=points,
+    )
+
+
+def _complete(manifest: Manifest) -> bool:
+    return (
+        manifest.status == RunStatus.finished
+        and manifest.termination_reason in _PROTOCOL
+    )
+
+
+def _reason_label(manifest: Manifest) -> str:
+    if manifest.termination_reason is None:
+        return "running"
+    return manifest.termination_reason.value
+
+
+def _incomplete_message(manifest: Manifest) -> str:
+    if manifest.status == RunStatus.running:
+        return f"run {manifest.run_id} is still running"
+    reason = _reason_label(manifest)
+    return (
+        f"run {manifest.run_id} ended with {reason}; "
+        "pass --include-incomplete to censor it"
     )
 
 
@@ -226,10 +270,11 @@ def _interval(
 
 
 def _survival_lines(runs: Sequence[_Run], rng: random.Random) -> list[str]:
-    lines = ["run_id\tcondition\ttime\tevent\toutcome"]
+    lines = ["run_id\tcondition\ttime\tevent\ttermination_reason\toutcome"]
     for run in sorted(runs, key=lambda item: (item.condition, item.run_id)):
         lines.append(
-            f"{run.run_id}\t{run.condition}\t{run.time}\t{run.event}\t{_outcome(run)}"
+            f"{run.run_id}\t{run.condition}\t{run.time}\t{run.event}\t"
+            f"{run.termination_reason}\t{_outcome(run)}"
         )
     lines.append("kaplan_meier")
     lines.append("condition\ttime\tat_risk\tevents\tsurvival\tvariance")
@@ -332,12 +377,14 @@ def _write(
     curves: Sequence[str],
     survival: Sequence[str],
     comparisons: Sequence[str],
+    attractors: Sequence[str],
     runs: Sequence[_Run],
 ) -> None:
     directory.mkdir(parents=True, exist_ok=True)
     _text_file(directory / "curves.tsv", curves)
     _text_file(directory / "survival.tsv", survival)
     _text_file(directory / "comparisons.tsv", comparisons)
+    _text_file(directory / "attractors.tsv", attractors)
     _text_file(directory / "curves.svg", (_curves_svg(curves),))
     _text_file(directory / "survival.svg", (_survival_svg(runs),))
 

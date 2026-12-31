@@ -21,7 +21,7 @@ flowchart TD
 - `config show` prints the resolved settings.
 - `models` checks the configured models against the OpenRouter catalog.
 - `export RUN` prints a CSV table derived from `chain.jsonl`.
-- `analyze RUN` writes tables and figures. Repeat `RUN` to compare runs, and pass `--out DIR` to choose the directory.
+- `analyze RUN` prints tables to stdout. Repeat `RUN` to compare runs. `RUN` is a directory or a run id under `--out`. Pass `--out DIR` to write `curves.tsv`, `survival.tsv`, `comparisons.tsv`, `attractors.tsv`, `curves.svg`, and `survival.svg`. Pass `--include-incomplete` to censor a run that did not stop on the threshold or the cycle cap.
 
 ## Global flags
 
@@ -93,7 +93,7 @@ Each run is a directory under `--out`. The directory name is a UTC timestamp and
 - `manifest.json` is the run record, including `version`, `seed_text`, `claims`, and `max_judge_error_share`.
 - `chain.jsonl` has one JSON object per step, including `input_text`, `output_text`, and `sampling_seed`.
 - `BATCH.batch.json` stores the settings for a multi-cell run.
-- `echochain analyze` writes `curves.tsv`, `survival.tsv`, `comparisons.tsv`, `curves.svg`, and `survival.svg`.
+- `echochain analyze` prints curves, survival, comparisons, and attractors. `--out DIR` writes `curves.tsv`, `survival.tsv`, `comparisons.tsv`, `attractors.tsv`, `curves.svg`, and `survival.svg`.
 
 ## Exit codes
 

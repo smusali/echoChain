@@ -4,7 +4,7 @@ import json
 import platform
 import secrets
 import uuid
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import suppress
 from dataclasses import dataclass, replace
 from pathlib import Path
@@ -16,6 +16,7 @@ from echochain.baseline import (
     TextScorer,
     lexical_scorer,
     load_scorer,
+    require_neural,
 )
 from echochain.client import (
     InsufficientCreditsError,
@@ -113,6 +114,7 @@ def plan_cells(settings: Settings) -> tuple[_Cell, ...]:
 
 
 def dry_run(settings: Settings) -> str:
+    _require_baseline(settings)
     cells = plan_cells(settings)
     catalog = None
     with suppress(MissingAPIKeyError):
@@ -130,9 +132,10 @@ def execute(
     sleep: Callable[[float], None] | None = None,
 ) -> Finished:
     cells = plan_cells(settings)
+    _require_baseline(settings)
     api_key = load_api_key()
     catalog = _catalog(api_key, settings, transport)
-    check_models(catalog, (*settings.models, *settings.judge))
+    check_models(catalog, (*_catalog_models(settings), *settings.judge))
     _confirm(cells, settings, catalog, yes=yes)
     batch_id = str(uuid.uuid4())
     _write_batch(settings, batch_id)
@@ -170,6 +173,30 @@ def resume(
         return _resume_batch(batch_file, settings, progress, transport, sleep)
     directory = _find_run(token, settings.out)
     return _resume_directory(directory, settings, progress, transport, sleep)
+
+
+def _require_baseline(settings: Settings) -> None:
+    if settings.baseline == "neural":
+        require_neural()
+
+
+def _catalog_models(settings: Settings) -> tuple[str, ...]:
+    names = list(settings.models)
+    conditions = resolve_conditions(
+        settings.condition, settings.models, temperature=settings.temperature
+    )
+    for condition in conditions:
+        names = list(_with_fixed(names, condition.schedule))
+    return tuple(names)
+
+
+def _with_fixed(models: Sequence[str], schedule: str) -> tuple[str, ...]:
+    names = list(models)
+    if schedule.startswith("fixed:"):
+        model = schedule.removeprefix("fixed:")
+        if model and model not in names:
+            names.append(model)
+    return tuple(names)
 
 
 def _seeds(settings: Settings) -> tuple[Seed, ...]:
@@ -251,7 +278,10 @@ def _resume_directory(
     tuned = _tuned(settings, state.manifest)
     api_key = load_api_key()
     catalog = _catalog(api_key, tuned, transport)
-    check_models(catalog, (*spec.models, *spec.judge_models))
+    check_models(
+        catalog,
+        (*_with_fixed(spec.models, spec.condition.schedule), *spec.judge_models),
+    )
     scorer = _scorer(settings, state.manifest)
     reason = _drive(
         directory,
@@ -310,7 +340,7 @@ def _fresh_batch_cell(
 ) -> Finished:
     api_key = load_api_key()
     catalog = _catalog(api_key, stored, transport)
-    check_models(catalog, (*stored.models, *stored.judge))
+    check_models(catalog, (*_catalog_models(stored), *stored.judge))
     return _start(
         cell,
         stored,

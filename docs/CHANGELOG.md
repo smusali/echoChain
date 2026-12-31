@@ -5,8 +5,27 @@ and this project uses [semantic versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+### Added
+
+- `analyze --include-incomplete` censors a run that did not stop on the threshold or the cycle cap.
+- Survival tables now include a `termination_reason` column.
+
+### Changed
+
+- `analyze` refuses a running run or a run that ended on an error unless `--include-incomplete` is set.
+- Live examples use `--max-cycles 2` so a fidelity round trip can finish.
+
 ### Fixed
 
+- `--condition fixed:<model>` is accepted, and that model is checked against the catalog.
+- `echochain --quiet --help` prints top-level help, and an unknown command is no longer treated as `run`.
+- `analyze` accepts a run id under `--out`, prints tables by default, and writes `attractors.tsv` with `--out`.
+- Export reports an empty `chain.jsonl` separately from a missing file and prefixes formula-leading CSV cells.
+- A neural baseline fails before a batch file is written when the baseline extra is missing.
+- The scheduled smoke job fails when `OPENROUTER_API_KEY` is unset and runs a two-step fidelity cycle.
+- The tag workflow attests the published `dist` and deploys that docs version.
+- The dependency audit runs weekly and includes the baseline extra.
+- Pull request CI runs macOS and Windows on Python 3.15 and caps macOS parallelism at 2.
 - A missing catalog price now requires `--yes` before a live run starts.
 - Chat API failures now record `generation_error` and print one line instead of a traceback.
 - The lockfile now pins `filelock` 4.3.0 so the dependency audit stays clean.

@@ -76,6 +76,13 @@ def test_help_lists_the_run_flags(capsys: pytest.CaptureFixture[str]) -> None:
     ):
         assert flag in text
     assert "--split" not in text
+    with pytest.raises(SystemExit) as quiet_help:
+        main(["--quiet", "--help"])
+    assert quiet_help.value.code == 0
+    top = capsys.readouterr().out
+    assert "echochain" in top
+    assert "analyze" in top
+    assert "--quiet" in top
 
 
 @pytest.mark.parametrize(
@@ -347,7 +354,8 @@ def test_analyze_covers_incomplete_runs(
             str(_only_run(running_dir)),
         ],
     )
-    assert analyzed.returncode in {0, 2}
+    assert analyzed.returncode == 2
+    assert "--include-incomplete" in analyzed.stderr
     _wait(live, timeout=20)
 
 

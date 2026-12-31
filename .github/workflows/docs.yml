@@ -5,8 +5,11 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
-  release:
-    types: [published]
+  workflow_call:
+    inputs:
+      version:
+        required: true
+        type: string
 
 permissions:
   contents: read
@@ -39,7 +42,7 @@ jobs:
     timeout-minutes: 15
     if: >-
       (github.event_name == 'push' && github.ref == 'refs/heads/main') ||
-      github.event_name == 'release'
+      (inputs.version != null && inputs.version != '')
     needs: build
     runs-on: ubuntu-latest
     permissions:
@@ -62,4 +65,5 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVENT_NAME: ${{ github.event_name }}
+          VERSION: ${{ inputs.version }}
         run: uv run bash tools/publish_docs.sh

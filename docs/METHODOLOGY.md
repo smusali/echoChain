@@ -26,7 +26,7 @@ Two models that share a vendor family cannot sit in the same rotating set. The j
 
 ## Analysis
 
-`echochain analyze` reads finished run directories. It writes bootstrap curves of the score by step, a Kaplan-Meier curve of steps until the score stays at or below the threshold, the restricted mean of that time, and a log-rank comparison when more than one run is given. The attractor fit regresses the last score on the first when a group has enough runs and the absolute slope is below 1.
+`echochain analyze` reads runs that finished on the threshold or the cycle cap. It prints bootstrap curves of the score by step, a Kaplan-Meier curve of steps until the score stays at or below the threshold, the restricted mean of that time, and a log-rank comparison when more than one run is given. The survival table includes `termination_reason`. A run that is still running, or that ended on an error, is refused unless `--include-incomplete` is set, in which case that run is censored at the last observed step. The attractor fit regresses the last score on the first when a group has enough runs and the absolute slope is below 1.
 
 ## Limitations
 
