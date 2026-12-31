@@ -64,6 +64,7 @@ from echochain.records import (
     utc_now,
 )
 from echochain.settings import (
+    SAMPLING_SEED_MAX,
     MissingAPIKeyError,
     Settings,
     load_api_key,
@@ -74,7 +75,6 @@ from echochain.settings import (
 )
 
 _BATCH_SUFFIX = ".batch.json"
-_SAMPLING_LIMIT = 2**31 - 1
 _RESUMABLE = frozenset(
     {TerminationReason.interrupted, TerminationReason.insufficient_credits}
 )
@@ -219,7 +219,7 @@ def _start(
 ) -> Finished:
     sampling = settings.sampling_seed
     if sampling is None:
-        sampling = secrets.randbelow(_SAMPLING_LIMIT) + 1
+        sampling = secrets.randbelow(SAMPLING_SEED_MAX) + 1
     spec = _new_spec(cell, settings, sampling, progress)
     allocated = make_run_dir(cell.seed.text, settings.out)
     manifest = _manifest(allocated, spec, settings, cell, batch_id, scorer)

@@ -12,6 +12,9 @@ and this project uses [semantic versioning](https://semver.org/spec/v2.0.0.html)
 - The lockfile now pins `filelock` 4.3.0 so the dependency audit stays clean.
 - A 429 or 402 now waits for `Retry-After` even when that wait exceeds the per-call deadline.
 - `--budget` estimates cost from catalog prices when `usage.cost` is missing and stops if cost is unknown.
+- `--resume` now reads a batch file whose unset optional settings are stored as null.
+- Out of range `--stop-score`, `--sampling-seed`, and `--judge-samples` values now exit 2.
+- An unquoted `.env` value now drops a trailing comment that starts with whitespace and `#`.
 
 ## [0.2.0] - 2026-10-27
 

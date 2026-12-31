@@ -38,7 +38,7 @@ flowchart TD
 - `--seeds PATH` reads a seed file. With no `--seed`, every seed in that file runs.
 - `--condition NAME` chooses a schedule. Repeat the flag to run several.
 - `--repeats N` repeats each seed and condition pair.
-- `--sampling-seed N` sets the base sampling seed.
+- `--sampling-seed N` sets the base sampling seed, from 1 to 2147483647.
 - `--top-p N` sets the nucleus sampling cutoff.
 - `--dry-run` prints call, token, and cost upper bounds and does not call a model.
 - `--yes` starts a run whose dry-run cost is above `confirm_above_usd`, or whose cost is unknown.
@@ -46,12 +46,12 @@ flowchart TD
 - `--budget USD` stops the run at that cost.
 - `--model ID` adds a rotating model. Repeat the flag to replace the default list.
 - `--judge ID` adds a judge model. Repeat the flag to replace the default judge.
-- `--judge-samples N` is the number of judge samples per step.
+- `--judge-samples N` is the number of judge samples per step, from 1 to 99.
 - `--judge-temperature N` is the judge temperature.
 - `--temperature N` is the transform temperature.
 - `--max-cycles N` is the number of planned steps.
 - `--max-tokens N` is the completion token cap.
-- `--stop-score N` is the low fidelity threshold.
+- `--stop-score N` is the low fidelity threshold, from 1 to 10.
 - `--stop-consecutive N` is how many low scores stop a run. Zero means the threshold never stops the run.
 - `--provider SPEC` pins a model to providers, as `model=provider,provider|true`.
 - `--resume ID` continues a run id, a run directory, or a batch id.
