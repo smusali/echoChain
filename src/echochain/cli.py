@@ -3,6 +3,7 @@ from __future__ import annotations
 import argparse
 import csv
 import logging
+import signal
 import statistics
 import sys
 from collections.abc import Callable, Sequence
@@ -78,6 +79,7 @@ class UsageError(RuntimeError):
 
 def main(argv: list[str] | None = None) -> int:
     _configure_logging()
+    _install_interrupt_handlers()
     raw = list(sys.argv[1:] if argv is None else argv)
     verbose = False
     try:
@@ -349,6 +351,12 @@ def _analyze(directories: Sequence[Path], out: Path | None) -> int:
     except AnalyzeError as exc:
         raise UsageError(str(exc)) from exc
     return 0
+
+
+def _install_interrupt_handlers() -> None:
+    sigbreak = getattr(signal, "SIGBREAK", None)
+    if isinstance(sigbreak, int):
+        signal.signal(sigbreak, signal.default_int_handler)
 
 
 def _configure_logging() -> None:

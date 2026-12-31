@@ -8,6 +8,7 @@ from pathlib import Path
 
 import httpx2
 import pytest
+from tests.fake_openrouter import FakeOpenRouter
 
 from echochain.client import Completion, ModelRecord, Usage
 from echochain.design import Condition, RunSpec
@@ -175,6 +176,16 @@ def _reset_loggers() -> Iterator[None]:
     logger = logging.getLogger("echochain")
     logger.handlers.clear()
     logger.propagate = True
+
+
+@pytest.fixture
+def fake_openrouter(tmp_path: Path) -> Iterator[FakeOpenRouter]:
+    fake = FakeOpenRouter(tmp_path)
+    fake.start()
+    try:
+        yield fake
+    finally:
+        fake.stop()
 
 
 @pytest.fixture
