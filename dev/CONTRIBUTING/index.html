@@ -577,7 +577,7 @@
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uv<span class="w"> </span>run<span class="w"> </span>pre-commit<span class="w"> </span>run<span class="w"> </span>--all-files
 </code></pre></div>
-<p>Tests call the client through an <code>httpx2.MockTransport</code>. A live cycle is <code>tools/smoke.sh</code>, and it skips when <code>OPENROUTER_API_KEY</code> is unset.</p>
+<p>Tests call the client through an <code>httpx2.MockTransport</code>. CLI recovery tests use a local fake OpenRouter server. A live cycle is <code>tools/smoke.sh</code>, and it skips when <code>OPENROUTER_API_KEY</code> is unset.</p>
 <p>The documentation site uses the <code>docs</code> group:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>sync<span class="w"> </span>--group<span class="w"> </span>docs<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>mkdocs<span class="w"> </span>build<span class="w"> </span>--strict
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>uv<span class="w"> </span>run<span class="w"> </span>mkdocs<span class="w"> </span>serve

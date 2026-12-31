@@ -671,6 +671,8 @@ and this project uses <a href="https://semver.org/spec/v2.0.0.html">semantic ver
 <li><code>--resume</code> now reads a batch file whose unset optional settings are stored as null.</li>
 <li>Out of range <code>--stop-score</code>, <code>--sampling-seed</code>, and <code>--judge-samples</code> values now exit 2.</li>
 <li>An unquoted <code>.env</code> value now drops a trailing comment that starts with whitespace and <code>#</code>.</li>
+<li>A malformed catalog entry for an unused model no longer blocks <code>run</code>, <code>models</code>, or <code>--dry-run</code>.</li>
+<li>A Windows Ctrl+Break interrupt now records <code>interrupted</code> and exits 130.</li>
 </ul>
 <h2 id="020-2026-10-27"><a href="https://github.com/smusali/echoChain/releases/tag/v0.2.0">0.2.0</a> - 2026-10-27<a class="headerlink" href="#020-2026-10-27" title="Permanent link">&para;</a></h2>
 <h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
