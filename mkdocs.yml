@@ -5,9 +5,28 @@ repo_url: https://github.com/smusali/echoChain
 repo_name: smusali/echoChain
 edit_uri: edit/main/docs/
 strict: true
+hooks:
+  - tools/mkdocs_hooks.py
 
 theme:
   name: material
+  logo: assets/brand/logo-dark.svg
+  favicon: assets/brand/favicon-color.svg
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-7
+        name: Switch to dark mode
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle:
+        icon: material/brightness-4
+        name: Switch to light mode
   features:
     - navigation.instant
     - navigation.tracking
@@ -21,6 +40,9 @@ theme:
 extra:
   version:
     provider: mike
+
+extra_css:
+  - assets/brand/brand.css
 
 markdown_extensions:
   - admonition

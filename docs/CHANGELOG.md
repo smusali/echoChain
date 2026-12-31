@@ -5,8 +5,11 @@ and this project uses [semantic versioning](https://semver.org/spec/v2.0.0.html)
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-31
+
 ### Added
 
+- The README, documentation site, and package description show the echoChain mark.
 - `analyze --include-incomplete` censors a run that did not stop on the threshold or the cycle cap.
 - Survival tables now include a `termination_reason` column.
 - `echochain transmit` runs matched counterfactual chains and isolated receiver probes.
@@ -89,6 +92,7 @@ and this project uses [semantic versioning](https://semver.org/spec/v2.0.0.html)
 - `--help` and `--version` work without an API key.
 - Configured model ids are checked against the OpenRouter catalog before a paid call.
 
-[Unreleased]: https://github.com/smusali/echoChain/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/smusali/echoChain/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/smusali/echoChain/releases/tag/v0.3.0
 [0.2.0]: https://github.com/smusali/echoChain/releases/tag/v0.2.0
 [0.1.0]: https://github.com/smusali/echoChain/releases/tag/v0.1.0

@@ -1,6 +1,24 @@
-# echoChain
-
-echoChain measures how an answer changes when models rewrite it in a loop.
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/smusali/echoChain/main/assets/brand/logo-dark-256.png">
+    <img alt="echoChain mark: opposing violet crescents with outer ripples" src="https://raw.githubusercontent.com/smusali/echoChain/main/assets/brand/logo-color-256.png" width="128">
+  </picture>
+</p>
+<h1 align="center">echoChain</h1>
+<p align="center">
+  <em>Measure how an answer changes when models rewrite it in a loop.</em>
+</p>
+<p align="center">
+  <a href="https://github.com/smusali/echoChain/actions/workflows/ci.yml">
+    <img src="https://github.com/smusali/echoChain/actions/workflows/ci.yml/badge.svg" alt="CI">
+  </a>
+  <a href="https://pypi.org/project/echoChain/">
+    <img src="https://img.shields.io/pypi/v/echochain.svg" alt="PyPI">
+  </a>
+  <a href="https://github.com/smusali/echoChain/blob/main/LICENSE">
+    <img src="https://img.shields.io/badge/License-MIT-blue.svg" alt="License: MIT">
+  </a>
+</p>
 
 ## Install
 

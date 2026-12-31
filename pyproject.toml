@@ -157,3 +157,10 @@ ignore_missing_imports = true
 paths = ["src", "tests", "tools"]
 min_confidence = 60
 ignore_decorators = ["@pytest.fixture"]
+ignore_names = ["on_files", "on_post_page"]
+
+[tool.rumdl]
+disable = ["MD013", "MD041"]
+
+[tool.rumdl.per-file-ignores]
+"README.md" = ["MD033"]
