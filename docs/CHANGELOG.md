@@ -15,6 +15,7 @@ and this project uses [semantic versioning](https://semver.org/spec/v2.0.0.html)
 - `--resume` now reads a batch file whose unset optional settings are stored as null.
 - Out of range `--stop-score`, `--sampling-seed`, and `--judge-samples` values now exit 2.
 - An unquoted `.env` value now drops a trailing comment that starts with whitespace and `#`.
+- A malformed catalog entry for an unused model no longer blocks `run`, `models`, or `--dry-run`.
 
 ## [0.2.0] - 2026-10-27
 

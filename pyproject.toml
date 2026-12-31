@@ -125,7 +125,7 @@ convention = "google"
 
 [tool.pytest.ini_options]
 minversion = "9"
-addopts = "-ra --strict-markers --strict-config --disable-socket --allow-unix-socket --cov=echochain --cov-report=term-missing"
+addopts = "-ra --strict-markers --strict-config --disable-socket --allow-unix-socket --allow-hosts=127.0.0.1 --cov=echochain --cov-report=term-missing"
 testpaths = ["tests"]
 pythonpath = ["."]
 xfail_strict = true

@@ -8,7 +8,7 @@ uv run pytest
 uv run pre-commit run --all-files
 ```
 
-Tests call the client through an `httpx2.MockTransport`. A live cycle is `tools/smoke.sh`, and it skips when `OPENROUTER_API_KEY` is unset.
+Tests call the client through an `httpx2.MockTransport`. CLI recovery tests use a local fake OpenRouter server. A live cycle is `tools/smoke.sh`, and it skips when `OPENROUTER_API_KEY` is unset.
 
 The documentation site uses the `docs` group:
 
