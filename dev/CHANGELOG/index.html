@@ -439,6 +439,28 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#added" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Added
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#changed" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Changed
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#fixed" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -467,7 +489,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added" class="md-nav__link">
+  <a href="#added_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -478,7 +500,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed" class="md-nav__link">
+  <a href="#changed_1" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -528,7 +550,7 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#added_1" class="md-nav__link">
+  <a href="#added_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Added
@@ -539,7 +561,7 @@
 </li>
         
           <li class="md-nav__item">
-  <a href="#changed_1" class="md-nav__link">
+  <a href="#changed_2" class="md-nav__link">
     <span class="md-ellipsis">
       
         Changed
@@ -661,8 +683,27 @@
 <p>The format is based on <a href="https://keepachangelog.com/en/1.1.0/">Keep a Changelog</a>,
 and this project uses <a href="https://semver.org/spec/v2.0.0.html">semantic versioning</a>.</p>
 <h2 id="unreleased"><a href="https://github.com/smusali/echoChain/compare/v0.2.0...HEAD">Unreleased</a><a class="headerlink" href="#unreleased" title="Permanent link">&para;</a></h2>
+<h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>analyze --include-incomplete</code> censors a run that did not stop on the threshold or the cycle cap.</li>
+<li>Survival tables now include a <code>termination_reason</code> column.</li>
+</ul>
+<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<ul>
+<li><code>analyze</code> refuses a running run or a run that ended on an error unless <code>--include-incomplete</code> is set.</li>
+<li>Live examples use <code>--max-cycles 2</code> so a fidelity round trip can finish.</li>
+</ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
+<li><code>--condition fixed:&lt;model&gt;</code> is accepted, and that model is checked against the catalog.</li>
+<li><code>echochain --quiet --help</code> prints top-level help, and an unknown command is no longer treated as <code>run</code>.</li>
+<li><code>analyze</code> accepts a run id under <code>--out</code>, prints tables by default, and writes <code>attractors.tsv</code> with <code>--out</code>.</li>
+<li>Export reports an empty <code>chain.jsonl</code> separately from a missing file and prefixes formula-leading CSV cells.</li>
+<li>A neural baseline fails before a batch file is written when the baseline extra is missing.</li>
+<li>The scheduled smoke job fails when <code>OPENROUTER_API_KEY</code> is unset and runs a two-step fidelity cycle.</li>
+<li>The tag workflow attests the published <code>dist</code> and deploys that docs version.</li>
+<li>The dependency audit runs weekly and includes the baseline extra.</li>
+<li>Pull request CI runs macOS and Windows on Python 3.15 and caps macOS parallelism at 2.</li>
 <li>A missing catalog price now requires <code>--yes</code> before a live run starts.</li>
 <li>Chat API failures now record <code>generation_error</code> and print one line instead of a traceback.</li>
 <li>The lockfile now pins <code>filelock</code> 4.3.0 so the dependency audit stays clean.</li>
@@ -675,7 +716,7 @@ and this project uses <a href="https://semver.org/spec/v2.0.0.html">semantic ver
 <li>A Windows Ctrl+Break interrupt now records <code>interrupted</code> and exits 130.</li>
 </ul>
 <h2 id="020-2026-10-27"><a href="https://github.com/smusali/echoChain/releases/tag/v0.2.0">0.2.0</a> - 2026-10-27<a class="headerlink" href="#020-2026-10-27" title="Permanent link">&para;</a></h2>
-<h3 id="added">Added<a class="headerlink" href="#added" title="Permanent link">&para;</a></h3>
+<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Subcommands <code>run</code>, <code>config show</code>, <code>models</code>, <code>export</code>, and <code>analyze</code>, with <code>echochain --start</code> kept as <code>echochain run --start</code>.</li>
 <li>Settings from a TOML file and <code>ECHOCHAIN_*</code> variables, with CLI flags taking precedence.</li>
@@ -692,7 +733,7 @@ and this project uses <a href="https://semver.org/spec/v2.0.0.html">semantic ver
 <li><code>--sampling-seed</code> and <code>top_p</code> are sent on every call and stored on the manifest.</li>
 <li>Exit codes 0, 1, 2, 3, and 130, listed in <code>--help</code>.</li>
 </ul>
-<h3 id="changed">Changed<a class="headerlink" href="#changed" title="Permanent link">&para;</a></h3>
+<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
 <ul>
 <li>Question steps are scored for answerability and answer steps for fidelity.</li>
 <li>Every chat call requires the requested parameters and disables provider fallbacks unless a pin allows them.</li>
@@ -709,12 +750,12 @@ and this project uses <a href="https://semver.org/spec/v2.0.0.html">semantic ver
 <li>An empty or truncated reply is retried once instead of being recorded as an answer.</li>
 </ul>
 <h2 id="010-2026-10-25"><a href="https://github.com/smusali/echoChain/releases/tag/v0.1.0">0.1.0</a> - 2026-10-25<a class="headerlink" href="#010-2026-10-25" title="Permanent link">&para;</a></h2>
-<h3 id="added_1">Added<a class="headerlink" href="#added_1" title="Permanent link">&para;</a></h3>
+<h3 id="added_2">Added<a class="headerlink" href="#added_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The first PyPI release, installed with <code>pip install echochain</code>.</li>
 <li><code>OPENROUTER_API_KEY</code> from the environment or <code>.env</code>, redacted in logs, errors, and run files.</li>
 </ul>
-<h3 id="changed_1">Changed<a class="headerlink" href="#changed_1" title="Permanent link">&para;</a></h3>
+<h3 id="changed_2">Changed<a class="headerlink" href="#changed_2" title="Permanent link">&para;</a></h3>
 <ul>
 <li>The project is renamed from llm-telephone to echoChain.</li>
 <li>Rotating models are current OpenRouter snapshots, and the judge is GPT-4.1 mini.</li>

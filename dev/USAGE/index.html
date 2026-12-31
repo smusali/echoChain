@@ -635,7 +635,7 @@
 <li><code>config show</code> prints the resolved settings.</li>
 <li><code>models</code> checks the configured models against the OpenRouter catalog.</li>
 <li><code>export RUN</code> prints a CSV table derived from <code>chain.jsonl</code>.</li>
-<li><code>analyze RUN</code> writes tables and figures. Repeat <code>RUN</code> to compare runs, and pass <code>--out DIR</code> to choose the directory.</li>
+<li><code>analyze RUN</code> prints tables to stdout. Repeat <code>RUN</code> to compare runs. <code>RUN</code> is a directory or a run id under <code>--out</code>. Pass <code>--out DIR</code> to write <code>curves.tsv</code>, <code>survival.tsv</code>, <code>comparisons.tsv</code>, <code>attractors.tsv</code>, <code>curves.svg</code>, and <code>survival.svg</code>. Pass <code>--include-incomplete</code> to censor a run that did not stop on the threshold or the cycle cap.</li>
 </ul>
 <h2 id="global-flags">Global flags<a class="headerlink" href="#global-flags" title="Permanent link">&para;</a></h2>
 <ul>
@@ -701,7 +701,7 @@
 <li><code>manifest.json</code> is the run record, including <code>version</code>, <code>seed_text</code>, <code>claims</code>, and <code>max_judge_error_share</code>.</li>
 <li><code>chain.jsonl</code> has one JSON object per step, including <code>input_text</code>, <code>output_text</code>, and <code>sampling_seed</code>.</li>
 <li><code>BATCH.batch.json</code> stores the settings for a multi-cell run.</li>
-<li><code>echochain analyze</code> writes <code>curves.tsv</code>, <code>survival.tsv</code>, <code>comparisons.tsv</code>, <code>curves.svg</code>, and <code>survival.svg</code>.</li>
+<li><code>echochain analyze</code> prints curves, survival, comparisons, and attractors. <code>--out DIR</code> writes <code>curves.tsv</code>, <code>survival.tsv</code>, <code>comparisons.tsv</code>, <code>attractors.tsv</code>, <code>curves.svg</code>, and <code>survival.svg</code>.</li>
 </ul>
 <h2 id="exit-codes">Exit codes<a class="headerlink" href="#exit-codes" title="Permanent link">&para;</a></h2>
 <ul>
