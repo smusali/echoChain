@@ -1,0 +1,247 @@
+{
+  "$defs": {
+    "ProbeOutcome": {
+      "enum": [
+        "correct",
+        "incorrect",
+        "abstain",
+        "malformed",
+        "missing",
+        "failed"
+      ],
+      "title": "ProbeOutcome",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "completion_tokens": {
+      "title": "Completion Tokens",
+      "type": "integer"
+    },
+    "condition": {
+      "title": "Condition",
+      "type": "string"
+    },
+    "cost": {
+      "title": "Cost",
+      "type": "number"
+    },
+    "cost_estimated": {
+      "title": "Cost Estimated",
+      "type": "boolean"
+    },
+    "donor_expected": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Donor Expected"
+    },
+    "donor_variant_id": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Donor Variant Id"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Error"
+    },
+    "expected": {
+      "title": "Expected",
+      "type": "string"
+    },
+    "experiment_id": {
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "generation_id": {
+      "title": "Generation Id",
+      "type": "string"
+    },
+    "group_id": {
+      "title": "Group Id",
+      "type": "string"
+    },
+    "information": {
+      "title": "Information",
+      "type": "string"
+    },
+    "message": {
+      "title": "Message",
+      "type": "string"
+    },
+    "outcome": {
+      "$ref": "#/$defs/ProbeOutcome"
+    },
+    "phase": {
+      "title": "Phase",
+      "type": "string"
+    },
+    "probe_id": {
+      "title": "Probe Id",
+      "type": "string"
+    },
+    "prompt": {
+      "title": "Prompt",
+      "type": "string"
+    },
+    "prompt_tokens": {
+      "title": "Prompt Tokens",
+      "type": "integer"
+    },
+    "provider": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Provider"
+    },
+    "question": {
+      "title": "Question",
+      "type": "string"
+    },
+    "receiver": {
+      "title": "Receiver",
+      "type": "string"
+    },
+    "receiver_condition": {
+      "title": "Receiver Condition",
+      "type": "string"
+    },
+    "repeat_index": {
+      "title": "Repeat Index",
+      "type": "integer"
+    },
+    "reply": {
+      "title": "Reply",
+      "type": "string"
+    },
+    "sampling_seed": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Sampling Seed"
+    },
+    "schedule": {
+      "title": "Schedule",
+      "type": "string"
+    },
+    "scorer": {
+      "title": "Scorer",
+      "type": "string"
+    },
+    "served_model": {
+      "title": "Served Model",
+      "type": "string"
+    },
+    "status": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Status"
+    },
+    "step": {
+      "title": "Step",
+      "type": "integer"
+    },
+    "substituted_outcome": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProbeOutcome"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "timestamp": {
+      "title": "Timestamp",
+      "type": "string"
+    },
+    "value": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Value"
+    },
+    "variant_id": {
+      "title": "Variant Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "experiment_id",
+    "group_id",
+    "variant_id",
+    "condition",
+    "schedule",
+    "repeat_index",
+    "step",
+    "phase",
+    "probe_id",
+    "information",
+    "scorer",
+    "receiver",
+    "served_model",
+    "provider",
+    "receiver_condition",
+    "message",
+    "question",
+    "prompt",
+    "reply",
+    "status",
+    "value",
+    "outcome",
+    "expected",
+    "donor_variant_id",
+    "donor_expected",
+    "substituted_outcome",
+    "prompt_tokens",
+    "completion_tokens",
+    "cost",
+    "cost_estimated",
+    "generation_id",
+    "sampling_seed",
+    "timestamp",
+    "error"
+  ],
+  "title": "ProbeRecord",
+  "type": "object"
+}

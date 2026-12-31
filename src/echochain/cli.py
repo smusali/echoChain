@@ -41,11 +41,20 @@ from echochain.settings import (
     resolve_settings,
 )
 from echochain.stats import AnalyzeError, degradation_step
+from echochain.transmission.analyze import analyze_experiment
+from echochain.transmission.run import (
+    ExperimentFinished,
+    dry_run_experiment,
+    execute_experiment,
+    find_experiment,
+    resume_experiment,
+)
+from echochain.transmission.spec import SpecError, read_experiment
 
 _EXIT_BUDGET = 3
 _EXIT_CONFIG = 2
 _EXIT_INTERRUPTED = 130
-_COMMANDS = frozenset({"run", "config", "export", "analyze", "models"})
+_COMMANDS = frozenset({"run", "transmit", "config", "export", "analyze", "models"})
 _FORMAT = argparse.RawDescriptionHelpFormatter
 _CSV_FIELDS = ("cycle", "phase", "model", "served_model", "text", "score")
 _CSV_FORMULA = frozenset({"=", "+", "-", "@", "\t", "\r", "\n"})
@@ -64,6 +73,8 @@ examples:
   echochain --start TEXT --budget 1
   echochain run --seed redis-epoll --max-cycles 4
   echochain run --resume RUN_ID
+  echochain transmit --seeds experiments/handoff.toml --max-cycles 4
+  echochain analyze EXPERIMENT_ID --transmission
 
 exit codes:
   0    completed, the threshold or the cycle cap was reached
@@ -92,6 +103,7 @@ def main(argv: list[str] | None = None) -> int:
         UsageError,
         RunError,
         DesignError,
+        SpecError,
         MissingAPIKeyError,
         ConfigError,
         RunDataError,
@@ -146,19 +158,23 @@ def _dispatch(args: argparse.Namespace) -> int:
         return _export(args.directory)
     if args.command == "analyze":
         settings = resolve_settings(config=args.config)
+        if args.transmission:
+            return _analyze_transmission(args.directory, args.out, settings.out)
         return _analyze(
             args.directory,
             args.out,
             settings.out,
             include_incomplete=bool(args.include_incomplete),
         )
-    overrides = _overrides(args) if args.command == "run" else None
+    overrides = _overrides(args) if args.command in {"run", "transmit"} else None
     settings = resolve_settings(config=args.config, overrides=overrides)
     if args.command == "config":
         print(render_settings(settings), end="")
         return 0
     if args.command == "models":
         return _models(settings)
+    if args.command == "transmit":
+        return _transmit(args, settings)
     return _run(args, settings)
 
 
@@ -188,6 +204,13 @@ def _parser() -> argparse.ArgumentParser:
             formatter_class=_FORMAT,
         )
     )
+    transmit = sub.add_parser(
+        "transmit",
+        help="Run a counterfactual transmission experiment.",
+        epilog=_EPILOG,
+        formatter_class=_FORMAT,
+    )
+    _add_run_flags(transmit)
     config = sub.add_parser("config", help="Show the resolved configuration.")
     commands = config.add_subparsers(dest="config_command", required=True)
     commands.add_parser("show", help="Print the resolved configuration.")
@@ -201,6 +224,11 @@ def _parser() -> argparse.ArgumentParser:
         "--include-incomplete",
         action="store_true",
         help="Censor runs that did not stop on the threshold or the cycle cap.",
+    )
+    analyze.add_argument(
+        "--transmission",
+        action="store_true",
+        help="Summarize a transmission experiment.",
     )
     sub.add_parser("models", help="Check configured models against the catalog.")
     return parser
@@ -282,6 +310,37 @@ def _overrides(args: argparse.Namespace) -> dict[str, object]:
     return values
 
 
+def _transmit(args: argparse.Namespace, settings: Settings) -> int:
+    progress = None if args.quiet else _progress(bool(args.verbose))
+    if args.resume:
+        if args.start is not None or args.seed is not None or args.seeds is not None:
+            raise UsageError("--resume cannot be combined with a new run")
+        if args.dry_run:
+            raise UsageError("--resume cannot be combined with --dry-run")
+        finished = resume_experiment(str(args.resume), settings, progress=progress)
+    elif args.dry_run:
+        print(dry_run_experiment(settings), end="")
+        return 0
+    else:
+        finished = execute_experiment(settings, yes=bool(args.yes), progress=progress)
+    return _report_experiment(finished)
+
+
+def _report_experiment(finished: ExperimentFinished) -> int:
+    manifest = read_experiment(finished.directory)
+    if manifest.status == RunStatus.failed and manifest.error:
+        print(redact(manifest.error), file=sys.stderr)
+        return 1
+    code = exit_code(finished.reason)
+    last = manifest.max_cycles
+    message = (
+        f"{finished.reason.value} at step {last} of {manifest.max_cycles}: "
+        f"results saved to {finished.directory}"
+    )
+    print(message, file=sys.stdout if code == 0 else sys.stderr)
+    return code
+
+
 def _run(args: argparse.Namespace, settings: Settings) -> int:
     progress = None if args.quiet else _progress(bool(args.verbose))
     if args.resume:
@@ -333,6 +392,12 @@ def _models(settings: Settings) -> int:
 
 
 def _export(directory: Path) -> int:
+    if (directory / "experiment.json").is_file():
+        table = directory / "transmission.tsv"
+        if not table.is_file():
+            analyze_experiment(directory)
+        sys.stdout.write(table.read_text(encoding="utf-8"))
+        return 0
     path = directory / "chain.jsonl"
     if not path.is_file():
         raise UsageError(f"chain.jsonl was not found in {directory}")
@@ -366,6 +431,17 @@ def _score(row: Row) -> str:
     if not scores:
         return ""
     return str(statistics.mean(scores))
+
+
+def _analyze_transmission(tokens: Sequence[str], out: Path | None, root: Path) -> int:
+    if len(tokens) != 1:
+        raise UsageError("analyze --transmission needs one experiment")
+    directory = find_experiment(tokens[0], root)
+    try:
+        print(analyze_experiment(directory, out=out), end="")
+    except SpecError as exc:
+        raise UsageError(str(exc)) from exc
+    return 0
 
 
 def _analyze(

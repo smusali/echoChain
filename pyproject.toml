@@ -16,6 +16,7 @@ keywords = [
   "openrouter",
   "evaluation",
   "information-degradation",
+  "transmission",
   "cli",
 ]
 classifiers = [

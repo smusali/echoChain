@@ -1,0 +1,291 @@
+{
+  "$defs": {
+    "RunStatus": {
+      "enum": [
+        "running",
+        "finished",
+        "failed"
+      ],
+      "title": "RunStatus",
+      "type": "string"
+    },
+    "TerminationReason": {
+      "enum": [
+        "threshold",
+        "max_cycles",
+        "generation_error",
+        "judge_error",
+        "budget_exceeded",
+        "interrupted",
+        "insufficient_credits"
+      ],
+      "title": "TerminationReason",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "budget": {
+      "anyOf": [
+        {
+          "type": "number"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Budget"
+    },
+    "chain_dirs": {
+      "additionalProperties": {
+        "type": "string"
+      },
+      "title": "Chain Dirs",
+      "type": "object"
+    },
+    "completed_chains": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Completed Chains",
+      "type": "array"
+    },
+    "completed_probes": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Completed Probes",
+      "type": "array"
+    },
+    "completion_tokens": {
+      "title": "Completion Tokens",
+      "type": "integer"
+    },
+    "conditions": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Conditions",
+      "type": "array"
+    },
+    "controls": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Controls",
+      "type": "array"
+    },
+    "cost": {
+      "title": "Cost",
+      "type": "number"
+    },
+    "cost_estimated": {
+      "title": "Cost Estimated",
+      "type": "boolean"
+    },
+    "ended_at": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Ended At"
+    },
+    "error": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Error"
+    },
+    "experiment_id": {
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "judge": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Judge",
+      "type": "array"
+    },
+    "max_cycles": {
+      "title": "Max Cycles",
+      "type": "integer"
+    },
+    "max_tokens": {
+      "title": "Max Tokens",
+      "type": "integer"
+    },
+    "models": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Models",
+      "type": "array"
+    },
+    "os": {
+      "title": "Os",
+      "type": "string"
+    },
+    "probe_every": {
+      "title": "Probe Every",
+      "type": "integer"
+    },
+    "prompt_tokens": {
+      "title": "Prompt Tokens",
+      "type": "integer"
+    },
+    "python": {
+      "title": "Python",
+      "type": "string"
+    },
+    "receiver_models": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Receiver Models",
+      "type": "array"
+    },
+    "repeats": {
+      "title": "Repeats",
+      "type": "integer"
+    },
+    "sampling_seed": {
+      "anyOf": [
+        {
+          "type": "integer"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "title": "Sampling Seed"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "scorer_version": {
+      "title": "Scorer Version",
+      "type": "string"
+    },
+    "seed_ids": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Seed Ids",
+      "type": "array"
+    },
+    "seeds_path": {
+      "title": "Seeds Path",
+      "type": "string"
+    },
+    "served_models": {
+      "items": {
+        "type": "string"
+      },
+      "title": "Served Models",
+      "type": "array"
+    },
+    "spent": {
+      "title": "Spent",
+      "type": "number"
+    },
+    "started_at": {
+      "title": "Started At",
+      "type": "string"
+    },
+    "status": {
+      "$ref": "#/$defs/RunStatus"
+    },
+    "stop_consecutive": {
+      "title": "Stop Consecutive",
+      "type": "integer"
+    },
+    "stop_score": {
+      "title": "Stop Score",
+      "type": "number"
+    },
+    "temperatures_judge": {
+      "title": "Temperatures Judge",
+      "type": "number"
+    },
+    "temperatures_receiver": {
+      "title": "Temperatures Receiver",
+      "type": "number"
+    },
+    "temperatures_transform": {
+      "title": "Temperatures Transform",
+      "type": "number"
+    },
+    "termination_reason": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/TerminationReason"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "top_p": {
+      "title": "Top P",
+      "type": "number"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "status",
+    "experiment_id",
+    "version",
+    "python",
+    "os",
+    "seeds_path",
+    "seed_ids",
+    "conditions",
+    "repeats",
+    "models",
+    "judge",
+    "receiver_models",
+    "served_models",
+    "temperatures_transform",
+    "temperatures_judge",
+    "temperatures_receiver",
+    "top_p",
+    "sampling_seed",
+    "max_cycles",
+    "max_tokens",
+    "stop_score",
+    "stop_consecutive",
+    "probe_every",
+    "scorer_version",
+    "controls",
+    "budget",
+    "spent",
+    "prompt_tokens",
+    "completion_tokens",
+    "cost",
+    "cost_estimated",
+    "started_at",
+    "ended_at",
+    "termination_reason",
+    "error",
+    "completed_chains",
+    "completed_probes",
+    "chain_dirs"
+  ],
+  "title": "ExperimentManifest",
+  "type": "object"
+}

@@ -18,10 +18,11 @@ flowchart TD
 ## Commands
 
 - `run` plans one cell, or a batch, and writes a run directory.
+- `transmit` runs a counterfactual transmission experiment from a `[[seeds]]` file.
 - `config show` prints the resolved settings.
 - `models` checks the configured models against the OpenRouter catalog.
-- `export RUN` prints a CSV table derived from `chain.jsonl`.
-- `analyze RUN` prints tables to stdout. Repeat `RUN` to compare runs. `RUN` is a directory or a run id under `--out`. Pass `--out DIR` to write `curves.tsv`, `survival.tsv`, `comparisons.tsv`, `attractors.tsv`, `curves.svg`, and `survival.svg`. Pass `--include-incomplete` to censor a run that did not stop on the threshold or the cycle cap.
+- `export RUN` prints a CSV table derived from `chain.jsonl`. An experiment directory prints `transmission.tsv`.
+- `analyze RUN` prints tables to stdout. Repeat `RUN` to compare runs. `RUN` is a directory or a run id under `--out`. Pass `--out DIR` to write `curves.tsv`, `survival.tsv`, `comparisons.tsv`, `attractors.tsv`, `curves.svg`, and `survival.svg`. Pass `--include-incomplete` to censor a run that did not stop on the threshold or the cycle cap. Pass `--transmission` to summarize one experiment directory.
 
 ## Global flags
 
@@ -57,6 +58,16 @@ flowchart TD
 - `--resume ID` continues a run id, a run directory, or a batch id.
 
 `--start` cannot be combined with `--seed` or `--seeds`. A run with none of the three selectors is an error. `--seed` with no `--seeds` reads the packaged seed file. `--resume` cannot be combined with a new selector or with `--dry-run`.
+
+`transmit` uses the same run flags that apply to a batch. Experiment files use `[[seeds]]`, variables, and probes. Ordinary seed files keep `[[seed]]`. `--max-cycles` is still the planned step cap. `transmit` keeps `stop_consecutive` at 0 unless you set it. `--dry-run` prints generation, judge, probe, and control calls separately. `--budget` covers nested chains and receiver probes together. `--resume` continues an experiment id or directory.
+
+```bash
+echochain transmit --seeds examples/handoff.toml --condition latin --repeats 20 --max-cycles 12 --budget 10
+echochain transmit --seeds examples/handoff.toml --dry-run
+echochain transmit --resume EXPERIMENT_ID
+echochain analyze runs/EXPERIMENT_ID --transmission
+echochain export runs/EXPERIMENT_ID
+```
 
 ## Configuration
 
@@ -95,6 +106,8 @@ Each run is a directory under `--out`. The directory name is a UTC timestamp and
 - `BATCH.batch.json` stores the settings for a multi-cell run.
 - `echochain analyze` prints curves, survival, comparisons, and attractors. `--out DIR` writes `curves.tsv`, `survival.tsv`, `comparisons.tsv`, `attractors.tsv`, `curves.svg`, and `survival.svg`.
 
+An experiment directory stores `experiment.json`, `variants.jsonl`, `probes.jsonl`, `controls.jsonl`, and nested ordinary runs under `chains/`. `analyze --transmission` writes `transmission.tsv`, `collisions.tsv`, `information.tsv`, and `recovery.svg`.
+
 ## Exit codes
 
 - `0` means the cycle cap or the fidelity threshold was reached.
@@ -110,6 +123,8 @@ Each run is a directory under `--out`. The directory name is a UTC timestamp and
 ## Resume
 
 `--resume` rebuilds the run from `manifest.json`. It does not reread the seed file. The stored seed text, claims, models, temperatures, stop rule, and sampling seed stay in force. Client settings such as the API root and provider pins come from the current process. A manifest that recorded neural baseline models keeps those models. A run with no completed step resumes at step 1. A failed chat run can be resumed after the cause is fixed. An interrupted batch cell resumes from its own manifest, and a cell that never started uses the batch file.
+
+`transmit --resume` reads `experiment.json`, continues unfinished nested chains, then unfinished probes. It rereads the stored experiment file for templates and receiver models.
 
 ## Data handling
 

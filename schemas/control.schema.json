@@ -1,0 +1,83 @@
+{
+  "$defs": {
+    "ProbeOutcome": {
+      "enum": [
+        "correct",
+        "incorrect",
+        "abstain",
+        "malformed",
+        "missing",
+        "failed"
+      ],
+      "title": "ProbeOutcome",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "condition": {
+      "title": "Condition",
+      "type": "string"
+    },
+    "experiment_id": {
+      "title": "Experiment Id",
+      "type": "string"
+    },
+    "group_id": {
+      "title": "Group Id",
+      "type": "string"
+    },
+    "outcome": {
+      "$ref": "#/$defs/ProbeOutcome"
+    },
+    "probe_id": {
+      "title": "Probe Id",
+      "type": "string"
+    },
+    "receiver": {
+      "title": "Receiver",
+      "type": "string"
+    },
+    "receiver_condition": {
+      "title": "Receiver Condition",
+      "type": "string"
+    },
+    "repeat_index": {
+      "title": "Repeat Index",
+      "type": "integer"
+    },
+    "step": {
+      "title": "Step",
+      "type": "integer"
+    },
+    "substituted_outcome": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/ProbeOutcome"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "variant_id": {
+      "title": "Variant Id",
+      "type": "string"
+    }
+  },
+  "required": [
+    "experiment_id",
+    "group_id",
+    "variant_id",
+    "condition",
+    "repeat_index",
+    "step",
+    "probe_id",
+    "receiver",
+    "receiver_condition",
+    "outcome",
+    "substituted_outcome"
+  ],
+  "title": "ControlRecord",
+  "type": "object"
+}

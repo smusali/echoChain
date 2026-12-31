@@ -5,8 +5,21 @@ import sys
 from pathlib import Path
 
 from echochain.records import Manifest, Row
+from echochain.transmission.spec import (
+    ControlRecord,
+    ExperimentManifest,
+    ProbeRecord,
+    VariantRecord,
+)
 
-_MODELS = {"manifest": Manifest, "row": Row}
+_MODELS = {
+    "manifest": Manifest,
+    "row": Row,
+    "experiment": ExperimentManifest,
+    "variant": VariantRecord,
+    "probe": ProbeRecord,
+    "control": ControlRecord,
+}
 _DIRECTORY = Path("schemas")
 
 

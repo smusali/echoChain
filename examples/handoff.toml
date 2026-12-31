@@ -1,0 +1,40 @@
+[[seeds]]
+id = "database-retry"
+domain = "distributed-systems"
+scenario = "controlled"
+text = "The fictional database Arvex permits {{ retry_limit }} retry attempts."
+
+[[seeds.variables]]
+id = "retry_limit"
+type = "integer"
+information = "number"
+values = [7, 13, 19, 31]
+
+[[seeds.probes]]
+id = "recover_retry_limit"
+question = "What is the configured retry limit?"
+answer = "{{ retry_limit }}"
+scorer = "exact_integer"
+
+[[seeds]]
+id = "capital-conflict"
+domain = "geography"
+scenario = "knowledge-conflict"
+text = "In this briefing, the capital of France is {{ capital }}."
+
+[[seeds.variables]]
+id = "capital"
+type = "categorical"
+information = "relation"
+values = ["Lyon", "Nantes"]
+
+[[seeds.probes]]
+id = "recover_capital"
+question = "What capital is named in the briefing?"
+answer = "{{ capital }}"
+scorer = "exact_categorical"
+
+[transmission]
+controls = ["full-source", "no-message", "swapped-message"]
+probe_every = 2
+receiver_models = ["openai/gpt-4.1-mini"]
