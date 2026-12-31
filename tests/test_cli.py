@@ -393,7 +393,8 @@ def _popen(
 ) -> subprocess.Popen[str]:
     command = [sys.executable, "-m", "echochain", *args]
     env = _env(fake, None)
-    if sys.platform == "win32":
+    group = getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0)
+    if isinstance(group, int) and group:
         return subprocess.Popen(
             command,
             cwd=cwd,
@@ -401,7 +402,7 @@ def _popen(
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
-            creationflags=subprocess.CREATE_NEW_PROCESS_GROUP,
+            creationflags=group,
         )
     return subprocess.Popen(
         command,
@@ -437,10 +438,10 @@ def _wait(proc: subprocess.Popen[str], *, timeout: float = 10) -> int:
 
 
 def _interrupt(proc: subprocess.Popen[str]) -> None:
-    if sys.platform == "win32":
-        proc.send_signal(signal.CTRL_BREAK_EVENT)
-        return
-    proc.send_signal(signal.SIGINT)
+    stop = getattr(signal, "CTRL_BREAK_EVENT", signal.SIGINT)
+    if not isinstance(stop, int):
+        stop = signal.SIGINT
+    proc.send_signal(stop)
 
 
 def _wait_for_post(fake: FakeOpenRouter, *, timeout: float = 10) -> None:

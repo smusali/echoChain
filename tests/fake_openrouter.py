@@ -2,7 +2,6 @@ from __future__ import annotations
 
 import itertools
 import json
-import re
 import threading
 import time
 from collections.abc import Mapping
@@ -12,7 +11,6 @@ from pathlib import Path
 from echochain.settings import JUDGE_MODEL, ROTATING_MODELS
 
 MODELS = (*ROTATING_MODELS, JUDGE_MODEL)
-_CLAIM_BLOCK = re.compile(r"<claims>\n(.*?)\n</claims>", re.S)
 _TRANSFORM = "Redis uses a single-threaded event loop with epoll for I/O multiplexing."
 
 
@@ -198,6 +196,19 @@ def _handler(fake: FakeOpenRouter) -> type[BaseHTTPRequestHandler]:
     return Handler
 
 
+def _claim_ids(user: str) -> list[str]:
+    marker = "<claims>\n"
+    closer = "\n</claims>"
+    start = user.find(marker)
+    if start < 0:
+        return []
+    rest = user[start + len(marker) :]
+    end = rest.find(closer)
+    if end < 0:
+        return []
+    return [line.split(":", 1)[0].strip() for line in rest[:end].splitlines()]
+
+
 def _forced_status(control: Mapping[str, object], number: int) -> int | None:
     mapped = control.get("status_for_call")
     if isinstance(mapped, dict):
@@ -222,12 +233,7 @@ def _judge_text(request: Mapping[object, object], control: Mapping[str, object])
             content = last.get("content")
             if isinstance(content, str):
                 user = content
-    found = _CLAIM_BLOCK.search(user)
-    ids = (
-        [line.split(":", 1)[0].strip() for line in found.group(1).splitlines()]
-        if found
-        else []
-    )
+    ids = _claim_ids(user)
     payload: dict[str, object] = {
         "rationale": "fake",
         "score": _whole(control.get("judge_score"), 8),
