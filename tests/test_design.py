@@ -39,3 +39,6 @@ def test_identity_temperature_is_zero() -> None:
     condition = resolve_conditions(["identity"], ["a/x"])[0]
     assert condition.temperature == 0.0
     assert condition.prompts == "identity"
+    fixed = resolve_conditions(["fixed:vendor/model"], ["a/x"])[0]
+    assert fixed.schedule == "fixed:vendor/model"
+    assert fixed.prompts == "telephone"

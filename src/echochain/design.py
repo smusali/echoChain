@@ -116,6 +116,12 @@ def resolve_conditions(
     resolved: list[Condition] = []
     for name in chosen:
         condition = table.get(name)
+        if (
+            condition is None
+            and name.startswith(_FIXED_PREFIX)
+            and name != _FIXED_PREFIX
+        ):
+            condition = Condition(name, name, "telephone", temperature)
         if condition is None:
             raise DesignError(f"unknown condition: {name}")
         resolved.append(condition)
