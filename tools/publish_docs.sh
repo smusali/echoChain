@@ -10,13 +10,13 @@ git config --global url."https://x-access-token:${GH_TOKEN}@github.com/".instead
 git fetch origin gh-pages || true
 
 if [ -n "${VERSION:-}" ]; then
-  mike deploy "${VERSION#v}" --push --update-aliases latest
-  mike set-default latest --push
+  mike deploy --push --update-aliases "${VERSION#v}" latest
+  mike set-default --push latest
   exit 0
 fi
 
-mike deploy dev --push
+mike deploy --push dev
 if ! mike list latest; then
-  mike alias dev latest --push
-  mike set-default latest --push
+  mike alias --push dev latest
+  mike set-default --push latest
 fi
