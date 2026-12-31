@@ -115,6 +115,6 @@ jobs:
     if: ${{ !contains(github.ref_name, 'rc') }}
     permissions:
       contents: write
-    uses: ./.github/workflows/docs.yml
+    uses: $/.github/workflows/docs.yml
     with:
       version: ${{ github.ref_name }}
