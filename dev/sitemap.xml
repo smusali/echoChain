@@ -1,23 +1,23 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
     <url>
-         <loc>https://smusali.github.io/echoChain/dev/</loc>
+         <loc>https://smusali.dev/echoChain/dev/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
-         <loc>https://smusali.github.io/echoChain/dev/CHANGELOG/</loc>
+         <loc>https://smusali.dev/echoChain/dev/CHANGELOG/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
-         <loc>https://smusali.github.io/echoChain/dev/CONTRIBUTING/</loc>
+         <loc>https://smusali.dev/echoChain/dev/CONTRIBUTING/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
-         <loc>https://smusali.github.io/echoChain/dev/METHODOLOGY/</loc>
+         <loc>https://smusali.dev/echoChain/dev/METHODOLOGY/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
     <url>
-         <loc>https://smusali.github.io/echoChain/dev/USAGE/</loc>
+         <loc>https://smusali.dev/echoChain/dev/USAGE/</loc>
          <lastmod>2026-12-31</lastmod>
     </url>
 </urlset>
