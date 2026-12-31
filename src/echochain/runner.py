@@ -22,6 +22,7 @@ from echochain.client import (
     ModelRecord,
     OpenRouterClient,
     ProviderCallError,
+    UnknownCostError,
     _ReuseTransport,
     check_models,
     fetch_catalog,
@@ -139,7 +140,15 @@ def execute(
     last: Finished | None = None
     for cell in cells:
         last = _start(
-            cell, settings, api_key, batch_id, scorer, progress, transport, sleep
+            cell,
+            settings,
+            api_key,
+            batch_id,
+            scorer,
+            catalog,
+            progress,
+            transport,
+            sleep,
         )
         if _stops(last.reason):
             return last
@@ -203,6 +212,7 @@ def _start(
     api_key: str,
     batch_id: str,
     scorer: TextScorer,
+    catalog: Mapping[str, ModelRecord],
     progress: Callable[[StepNote], None] | None,
     transport: httpx2.BaseTransport | None,
     sleep: Callable[[float], None] | None,
@@ -221,6 +231,7 @@ def _start(
         settings,
         api_key,
         scorer,
+        catalog,
         None,
         transport,
         sleep,
@@ -250,6 +261,7 @@ def _resume_directory(
         tuned,
         api_key,
         scorer,
+        catalog,
         state.rows,
         transport,
         sleep,
@@ -305,6 +317,7 @@ def _fresh_batch_cell(
         api_key,
         batch_id,
         _scorer(stored, None),
+        catalog,
         progress,
         transport,
         sleep,
@@ -319,13 +332,18 @@ def _drive(
     settings: Settings,
     api_key: str,
     scorer: TextScorer,
+    catalog: Mapping[str, ModelRecord],
     prior: tuple[Row, ...] | None,
     transport: httpx2.BaseTransport | None,
     sleep: Callable[[float], None] | None,
 ) -> TerminationReason:
     with Recorder(directory, manifest, prior=prior) as recorder:
         with OpenRouterClient(
-            api_key, settings=settings, transport=transport, sleep=sleep
+            api_key,
+            settings=settings,
+            transport=transport,
+            sleep=sleep,
+            catalog=catalog,
         ) as client:
             try:
                 reason = cycle(
@@ -343,7 +361,7 @@ def _drive(
                 message = redact(f"{type(exc).__name__}: {exc}").splitlines()[0]
                 recorder.finish(TerminationReason.insufficient_credits, message)
                 return TerminationReason.insufficient_credits
-            except ProviderCallError as exc:
+            except (ProviderCallError, UnknownCostError) as exc:
                 message = redact(str(exc)).splitlines()[0]
                 recorder.fail(
                     exc,

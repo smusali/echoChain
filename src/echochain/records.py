@@ -110,6 +110,7 @@ class Sample(_Model):
     prompt_tokens: int
     completion_tokens: int
     cost: float
+    cost_estimated: bool = False
     generation_id: str
     requested_model: str
     served_model: str
@@ -211,6 +212,7 @@ class Row(_Model):
     prompt_tokens: int
     completion_tokens: int
     cost: float
+    cost_estimated: bool = False
     generation_id: str
     judge: JudgeBlock
     baseline: BaselineMetrics
@@ -246,6 +248,7 @@ class Manifest(_Model):
     prompt_tokens: int
     completion_tokens: int
     cost: float
+    cost_estimated: bool = False
     errors: ErrorCounts
     termination_reason: TerminationReason | None
     budget: float | None
@@ -462,6 +465,7 @@ class Recorder:
         prompt_tokens = 0
         completion_tokens = 0
         cost = 0.0
+        estimated = False
         served: list[str] = []
         providers: list[ProviderUse] = []
         for row in self._rows:
@@ -476,6 +480,7 @@ class Recorder:
                 row.requested_model,
                 row.provider,
             )
+            estimated = estimated or row.cost_estimated
             for sample in (*row.judge.samples, *row.judge.prev_samples):
                 prompt_tokens, completion_tokens, cost = _track(
                     (prompt_tokens, completion_tokens, cost),
@@ -488,9 +493,11 @@ class Recorder:
                     sample.requested_model,
                     sample.provider,
                 )
+                estimated = estimated or sample.cost_estimated
         self.manifest.prompt_tokens = prompt_tokens
         self.manifest.completion_tokens = completion_tokens
         self.manifest.cost = cost
+        self.manifest.cost_estimated = estimated
         self.manifest.served_models = served
         self.manifest.providers = providers
         counts = error_counts(self._rows)

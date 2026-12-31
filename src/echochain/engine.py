@@ -9,6 +9,7 @@ from echochain.client import (
     ChatMessage,
     Completion,
     GenerationError,
+    UnknownCostError,
     merge_attempts,
 )
 from echochain.design import (
@@ -157,18 +158,30 @@ def _turn(state: _Run, index: int) -> TerminationReason | None:
     step = _described(plan, text, reply)
     if state.spending.add(reply.usage.cost):
         _record(state, step, _Judged())
+        _require_known_cost(plan.budget, reply)
         return TerminationReason.budget_exceeded
+    if plan.budget is not None and not reply.usage.cost_known:
+        _record(state, step, _Judged())
+        _require_known_cost(plan.budget, reply)
     try:
         seed_judgement = _panel(state, index, state.seed, reply.text, TARGET_SEED)
     except GenerationError as exc:
         failed = exc.attempts
         state.spending.add(merge_attempts(failed).usage.cost)
-        _record(state, step, _Judged(failed_seed=failed))
+        judged = _Judged(failed_seed=failed)
+        _record(state, step, judged)
+        _require_known_cost(plan.budget, reply, judged)
         return TerminationReason.generation_error
+    seed_only = _Judged(seed=seed_judgement)
+    if plan.budget is not None and _unknown_cost(reply, seed_only):
+        _record(state, step, seed_only)
+        _require_known_cost(plan.budget, reply, seed_only)
     previous, stop = _previous(state, step, seed_judgement)
     if stop is not None:
         return stop
-    _record(state, step, _Judged(seed=seed_judgement, previous=previous))
+    judged = _Judged(seed=seed_judgement, previous=previous)
+    _record(state, step, judged)
+    _require_known_cost(plan.budget, reply, judged)
     state.failures, state.streak, stop = _stop(
         state.failures,
         state.streak,
@@ -190,6 +203,7 @@ def _failed_generation(
     reply = merge_attempts(attempts)
     state.spending.add(reply.usage.cost)
     _record(state, _described(state.plan, text, reply), _Judged())
+    _require_known_cost(state.plan.budget, reply)
     return TerminationReason.generation_error
 
 
@@ -199,10 +213,12 @@ def _previous(
     if step.score_kind != "fidelity" or state.previous_answer is None:
         return None, None
     if state.spending.blocked():
-        _record(state, step, _Judged(seed=seed_judgement))
+        blocked = _Judged(seed=seed_judgement)
+        _record(state, step, blocked)
+        _require_known_cost(state.plan.budget, step.reply, blocked)
         return None, TerminationReason.budget_exceeded
     try:
-        judged = _panel(
+        previous = _panel(
             state,
             step.step,
             state.previous_answer,
@@ -212,14 +228,42 @@ def _previous(
     except GenerationError as exc:
         failed = exc.attempts
         state.spending.add(merge_attempts(failed).usage.cost)
-        _record(state, step, _Judged(seed=seed_judgement, failed_previous=failed))
+        judged_fail = _Judged(seed=seed_judgement, failed_previous=failed)
+        _record(state, step, judged_fail)
+        _require_known_cost(state.plan.budget, step.reply, judged_fail)
         return None, TerminationReason.generation_error
-    return judged, None
+    return previous, None
 
 
 def _record(state: _Run, step: _Step, judged: _Judged) -> None:
     _log(state, step, judged)
     _notify(state, step, judged)
+
+
+def _require_known_cost(
+    budget: float | None, reply: Completion, judged: _Judged | None = None
+) -> None:
+    if budget is None:
+        return
+    if _unknown_cost(reply, judged):
+        raise UnknownCostError("cost is unknown; cannot enforce --budget")
+
+
+def _unknown_cost(reply: Completion, judged: _Judged | None = None) -> bool:
+    if not reply.usage.cost_known:
+        return True
+    if judged is None:
+        return False
+    for judgement in (judged.seed, judged.previous):
+        if judgement is None:
+            continue
+        for sample in judgement.samples:
+            if not sample.completion.usage.cost_known:
+                return True
+    return any(
+        not attempt.usage.cost_known
+        for attempt in (*judged.failed_seed, *judged.failed_previous)
+    )
 
 
 def _call_seed(plan: RunSpec, step: int, sample_index: int, target: int) -> int | None:
@@ -373,6 +417,7 @@ def _log(state: _Run, step: _Step, judged: _Judged) -> None:
         prompt_tokens=reply.usage.prompt_tokens,
         completion_tokens=reply.usage.completion_tokens,
         cost=reply.usage.cost,
+        cost_estimated=reply.usage.cost_estimated,
         generation_id=reply.generation_id,
         judge=judge,
         baseline=BaselineMetrics.model_validate(measured),
@@ -495,6 +540,7 @@ def _sample_record(sample: JudgeSample) -> Sample:
         prompt_tokens=completion.usage.prompt_tokens,
         completion_tokens=completion.usage.completion_tokens,
         cost=completion.usage.cost,
+        cost_estimated=completion.usage.cost_estimated,
         generation_id=completion.generation_id,
         requested_model=completion.requested_model,
         served_model=completion.served_model,
