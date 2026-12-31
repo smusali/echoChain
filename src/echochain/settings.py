@@ -570,13 +570,20 @@ def _dotenv_value(path: Path, name: str) -> str:
         key, separator, value = line.partition("=")
         if separator == "" or key.strip() != name:
             continue
-        return _unquote(_strip_inline_comment(value.strip()))
+        return _unquote(_dotenv_assignment(value))
     return ""
 
 
+def _dotenv_assignment(raw: str) -> str:
+    body = raw.lstrip()
+    if body[:1] in {'"', "'"}:
+        return raw.strip()
+    if raw[:1].isspace() and body.startswith("#"):
+        return ""
+    return _strip_inline_comment(body).rstrip()
+
+
 def _strip_inline_comment(value: str) -> str:
-    if value[:1] in {'"', "'"}:
-        return value
     for index in range(1, len(value)):
         if value[index] == "#" and value[index - 1].isspace():
             return value[:index].rstrip()

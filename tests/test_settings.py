@@ -6,6 +6,7 @@ import pytest
 
 from echochain.coercion import ConfigError
 from echochain.settings import (
+    MissingAPIKeyError,
     default_settings,
     load_api_key,
     resolve_settings,
@@ -109,10 +110,17 @@ def test_stop_score_seed_and_samples_stay_in_range() -> None:
 def test_dotenv_strips_an_unquoted_comment(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    monkeypatch.setenv("OPENROUTER_API_KEY", "")
     path = tmp_path / ".env"
     path.write_text(
         "OPENROUTER_API_KEY=sk-or-v1-abc123  # personal key\n",
         encoding="utf-8",
     )
     assert load_api_key(path) == "sk-or-v1-abc123"
+    monkeypatch.setenv("OPENROUTER_API_KEY", "")
+    path.write_text(
+        "OPENROUTER_API_KEY=  # paste your key here\n",
+        encoding="utf-8",
+    )
+    with pytest.raises(MissingAPIKeyError):
+        load_api_key(path)
