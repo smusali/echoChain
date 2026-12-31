@@ -22,7 +22,7 @@ class FakeOpenRouter:
         self._calls = itertools.count(1)
         self.write_control({})
         self.log_path.write_text("", encoding="utf-8")
-        self._server = ThreadingHTTPServer(("127.0.0.1", 0), _handler(self))
+        self._server = _Server(("127.0.0.1", 0), _handler(self))
         self._thread = threading.Thread(target=self._server.serve_forever, daemon=True)
 
     @property
@@ -89,6 +89,11 @@ class FakeOpenRouter:
 
     def post_count(self) -> int:
         return sum(1 for row in self.records() if row.get("method") == "POST")
+
+
+class _Server(ThreadingHTTPServer):
+    def handle_error(self, request: object, client_address: object) -> None:
+        return
 
 
 def _handler(fake: FakeOpenRouter) -> type[BaseHTTPRequestHandler]:
@@ -256,8 +261,11 @@ def _send(
     handler.send_header("Content-Length", str(len(body)))
     for key, value in (headers or {}).items():
         handler.send_header(key, value)
-    handler.end_headers()
-    handler.wfile.write(body)
+    try:
+        handler.end_headers()
+        handler.wfile.write(body)
+    except (BrokenPipeError, ConnectionResetError, ConnectionAbortedError):
+        return
 
 
 def _text(value: object, default: str) -> str:
