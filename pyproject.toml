@@ -69,7 +69,7 @@ Homepage = "https://github.com/smusali/echoChain"
 Repository = "https://github.com/smusali/echoChain"
 Issues = "https://github.com/smusali/echoChain/issues"
 Changelog = "https://github.com/smusali/echoChain/blob/main/docs/CHANGELOG.md"
-Documentation = "https://smusali.github.io/echoChain/"
+Documentation = "https://smusali.dev/echoChain/"
 
 [tool.hatch.version]
 path = "src/echochain/__init__.py"
