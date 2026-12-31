@@ -59,7 +59,7 @@ _REJECTED_REASONS = frozenset({"length", "content_filter"})
 
 
 class ChatMessage(TypedDict):
-    role: Literal["system", "user"]
+    role: Literal["system", "user"]  # noqa: V107
     content: str
 
 
@@ -121,7 +121,7 @@ class ModelRecord:
 
 
 class _ProviderBody(TypedDict, total=False):
-    require_parameters: bool
+    require_parameters: bool  # noqa: V107
     order: list[str]
     allow_fallbacks: bool
     data_collection: DataCollection
@@ -263,7 +263,7 @@ class OpenRouterClient:
         self,
         exc_type: type[BaseException] | None,
         exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
+        _exc_tb: TracebackType | None,
     ) -> None:
         if self._sdk is not None:
             self._sdk.close()

@@ -92,16 +92,18 @@ class FakeOpenRouter:
 
 
 class _Server(ThreadingHTTPServer):
-    def handle_error(self, request: object, client_address: object) -> None:
+    def handle_error(  # noqa: V105
+        self, _request: object, _client_address: object
+    ) -> None:
         return
 
 
 def _handler(fake: FakeOpenRouter) -> type[BaseHTTPRequestHandler]:
     class Handler(BaseHTTPRequestHandler):
-        def log_message(self, format: str, *args: object) -> None:
+        def log_message(self, _format: str, *args: object) -> None:  # noqa: V105
             return
 
-        def do_GET(self) -> None:
+        def do_GET(self) -> None:  # noqa: V105
             control = fake.control()
             fake.append_log(
                 {
@@ -133,7 +135,7 @@ def _handler(fake: FakeOpenRouter) -> type[BaseHTTPRequestHandler]:
                 data.append({"id": "some/other-model", "pricing": {}})
             _send(self, 200, {"data": data})
 
-        def do_POST(self) -> None:
+        def do_POST(self) -> None:  # noqa: V105
             number = fake.next_call()
             length = int(self.headers.get("Content-Length", "0"))
             raw = self.rfile.read(length) if length else b"{}"

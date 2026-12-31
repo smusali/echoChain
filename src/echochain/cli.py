@@ -54,7 +54,6 @@ from echochain.transmission.spec import SpecError, read_experiment
 _EXIT_BUDGET = 3
 _EXIT_CONFIG = 2
 _EXIT_INTERRUPTED = 130
-_COMMANDS = frozenset({"run", "transmit", "config", "export", "analyze", "models"})
 _FORMAT = argparse.RawDescriptionHelpFormatter
 _CSV_FIELDS = ("cycle", "phase", "model", "served_model", "text", "score")
 _CSV_FORMULA = frozenset({"=", "+", "-", "@", "\t", "\r", "\n"})

@@ -16,6 +16,9 @@ from echochain.records import (
     read_rows,
 )
 from echochain.stats import (
+    _DRAWS,
+    _HIGH,
+    _LOW,
     AnalyzeError,
     attractor_fit,
     degradation_step,
@@ -27,9 +30,6 @@ from echochain.stats import (
     restricted_mean,
 )
 
-_DRAWS = 1000
-_LOW = 0.025
-_HIGH = 0.975
 _BASELINE_METRICS = (
     "cosine_seed",
     "cosine_prev",
@@ -217,10 +217,33 @@ def _point(row: Row) -> _Point:
     for name, value in named.items():
         if value is not None:
             values[name] = value
+    baseline = row.baseline
+    baseline_values = {
+        "cosine_seed": baseline.cosine_seed,
+        "cosine_prev": baseline.cosine_prev,
+        "entail_seed_forward": baseline.entail_seed_forward,
+        "entail_seed_backward": baseline.entail_seed_backward,
+        "entail_prev_forward": baseline.entail_prev_forward,
+        "entail_prev_backward": baseline.entail_prev_backward,
+        "length_ratio": baseline.length_ratio,
+        "technical_survival": baseline.technical_survival,
+        "generic_share": baseline.generic_share,
+    }
     for name in _BASELINE_METRICS:
-        metric = getattr(row.baseline, name)
+        metric = baseline_values[name]
         if isinstance(metric, int | float):
             values[name] = float(metric)
+    judge = row.judge
+    for spread in (
+        judge.fidelity_spread,
+        judge.anchored_spread,
+        judge.claim_supported,
+        judge.claim_contradicted,
+        judge.claim_total,
+        judge.prev_contradiction_rate,
+    ):
+        if spread is not None and not isinstance(spread, int | float):
+            raise AnalyzeError(f"{row.run_id} step {row.step} has a non-numeric score")
     return _Point(step=row.step, values=values)
 
 

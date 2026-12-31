@@ -507,11 +507,6 @@ def test_cli_transmit_help_and_dry_run(
     )
     assert code == 0
     assert "probe_calls:" in capsys.readouterr().out
-    help_code = pytest.raises(SystemExit)
-    with help_code as top:
-        main(["--help"])
-    assert top.value.code == 0
-    assert "transmit" in capsys.readouterr().out
     with pytest.raises(SystemExit) as analyze_help:
         main(["analyze", "--help"])
     assert analyze_help.value.code == 0

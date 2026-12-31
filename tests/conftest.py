@@ -23,11 +23,39 @@ _PARAMETERS = frozenset({"response_format", "seed", "temperature", "top_p"})
 
 def assert_valid_run(directory: Path) -> None:
     text = (directory / "manifest.json").read_text(encoding="utf-8")
-    Manifest.model_validate_json(text)
+    manifest = Manifest.model_validate_json(text)
+    assert manifest.python
+    assert manifest.started_at
+    assert manifest.requested_models
+    assert manifest.ended_at
+    pins = manifest.baseline
+    assert pins.embedding_model is None or pins.embedding_revision
+    assert pins.nli_model is None or pins.nli_revision
     lines = (directory / "chain.jsonl").read_text(encoding="utf-8").splitlines()
     assert lines
     for line in lines:
-        Row.model_validate_json(line)
+        row = Row.model_validate_json(line)
+        assert row.timestamp
+        judge = row.judge
+        assert judge.fidelity_spread is None or judge.fidelity_spread >= 0
+        assert judge.anchored_spread is None or judge.anchored_spread >= 0
+        assert judge.claim_supported is None or judge.claim_supported >= 0
+        assert judge.claim_contradicted is None or judge.claim_contradicted >= 0
+        assert judge.claim_total is None or judge.claim_total >= 0
+        assert (
+            judge.prev_contradiction_rate is None or judge.prev_contradiction_rate >= 0
+        )
+        baseline = row.baseline
+        assert baseline.cosine_seed is None or baseline.cosine_seed <= 1
+        assert baseline.cosine_prev is None or baseline.cosine_prev <= 1
+        assert baseline.entail_seed_forward is None or baseline.entail_seed_forward >= 0
+        assert (
+            baseline.entail_seed_backward is None or baseline.entail_seed_backward >= 0
+        )
+        assert baseline.entail_prev_forward is None or baseline.entail_prev_forward >= 0
+        assert (
+            baseline.entail_prev_backward is None or baseline.entail_prev_backward >= 0
+        )
 
 
 def completion(text: str, *, model: str = GENERATOR, cost: float = 0.0) -> Completion:

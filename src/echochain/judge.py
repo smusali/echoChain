@@ -19,6 +19,7 @@ from echochain.prompts import (
     JUDGE_USER_TMPL,
     render_text,
 )
+from echochain.records import VerdictName
 
 logger = logging.getLogger(__name__)
 
@@ -407,7 +408,7 @@ def _verdict(value: str) -> Verdict | None:
         return "supported"
     if value == "contradicted":
         return "contradicted"
-    if value == "not_mentioned":
+    if value == VerdictName.not_mentioned:
         return "not_mentioned"
     return None
 

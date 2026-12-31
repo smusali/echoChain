@@ -47,6 +47,7 @@ from echochain.records import (
     StopRule,
     Temperatures,
     TerminationReason,
+    _closed,
     make_run_dir,
     prepare_resume,
     read_manifest,
@@ -91,9 +92,6 @@ from echochain.transmission.spec import (
 _RECEIVER_TEMPERATURE = 0.0
 _TARGET_PROBE = 3
 _FRAMING_TOKENS = 16
-_RESUMABLE = frozenset(
-    {TerminationReason.interrupted, TerminationReason.insufficient_credits}
-)
 
 
 @dataclass(frozen=True)
@@ -182,12 +180,19 @@ def resume_experiment(
         top_p=manifest.top_p,
         budget=manifest.budget,
         seeds=stored,
+        temperature=manifest.temperatures_transform,
+        judge_temperature=manifest.temperatures_judge,
     )
+    if manifest.temperatures_receiver != _RECEIVER_TEMPERATURE:
+        raise SpecError("stored receiver temperature does not match this version")
+    if [seed.id for seed in spec.seeds] != list(manifest.seed_ids):
+        raise SpecError("stored seed ids do not match the experiment file")
     api_key = load_api_key()
     catalog = _catalog(api_key, tuned, transport)
     _check_models(catalog, tuned, spec)
     manifest.status = RunStatus.running
-    manifest.ended_at = None
+    if manifest.ended_at is not None:
+        manifest.ended_at = None
     manifest.error = None
     manifest.termination_reason = None
     write_experiment(directory, manifest)
@@ -333,8 +338,9 @@ def _chains(
         record = stored[
             (cell.variant.variant_id, cell.condition.name, cell.repeat_index)
         ]
-        if key in completed and record.chain_dir is not None:
-            chain_dir = directory / "chains" / record.chain_dir
+        stored_chain = manifest.chain_dirs.get(key, record.chain_dir)
+        if key in completed and stored_chain is not None:
+            chain_dir = directory / "chains" / stored_chain
             reason = read_manifest(chain_dir).termination_reason
             if reason is None:
                 reason = TerminationReason.max_cycles
@@ -847,6 +853,15 @@ def _store_chain(
         else:
             rows.append(row)
     rewrite_jsonl(directory / "variants.jsonl", rows)
+    manifest = read_experiment(directory)
+    key = cell_key(
+        cell.variant.group_id,
+        cell.variant.variant_id,
+        cell.condition.name,
+        cell.repeat_index,
+    )
+    manifest.chain_dirs[key] = chain_name
+    write_experiment(directory, manifest)
 
 
 def _add_chain_cost(experiment: Path, chain: Path) -> None:
@@ -1205,23 +1220,6 @@ def _remaining(budget: float | None, spent: float) -> float | None:
 
 def _stops(reason: TerminationReason) -> bool:
     return reason not in {TerminationReason.max_cycles, TerminationReason.threshold}
-
-
-def _closed(manifest: ExperimentManifest) -> bool:
-    if manifest.status == RunStatus.failed:
-        return False
-    if manifest.termination_reason in {
-        TerminationReason.threshold,
-        TerminationReason.max_cycles,
-        TerminationReason.generation_error,
-        TerminationReason.judge_error,
-        TerminationReason.budget_exceeded,
-    }:
-        return True
-    return (
-        manifest.status == RunStatus.finished
-        and manifest.termination_reason not in _RESUMABLE
-    )
 
 
 def _finish(

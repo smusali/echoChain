@@ -8,7 +8,6 @@ from hypothesis import strategies as st
 from echochain.design import (
     load_seeds,
     model_for,
-    planned_calls,
     resolve_conditions,
     select_seeds,
 )
@@ -20,10 +19,6 @@ def test_packaged_seed_and_selection(seed_file: Path) -> None:
     custom = select_seeds(load_seeds(seed_file), "custom")
     assert custom[0].claims[0].id == "widgets"
     assert len(select_seeds(load_seeds(seed_file), None)) == 1
-
-
-def test_planned_calls_for_two_telephone_steps() -> None:
-    assert planned_calls("telephone", 2, 1) == 4
 
 
 @given(

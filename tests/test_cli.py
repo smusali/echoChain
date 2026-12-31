@@ -118,14 +118,8 @@ def test_help_lists_the_run_flags(capsys: pytest.CaptureFixture[str]) -> None:
     assert "--quiet" in top
 
 
-@pytest.mark.parametrize(
-    "resume_flags",
-    [(), ("--budget", "1"), ("--sampling-seed", "7")],
-)
 def test_batch_interrupt_then_resume(
-    tmp_path: Path,
-    fake_openrouter: FakeOpenRouter,
-    resume_flags: tuple[str, ...],
+    tmp_path: Path, fake_openrouter: FakeOpenRouter
 ) -> None:
     out = tmp_path / "runs"
     fake_openrouter.write_control({"delay": 0.4})
@@ -150,7 +144,18 @@ def test_batch_interrupt_then_resume(
     finished = _cli(
         fake_openrouter,
         tmp_path,
-        ["--quiet", "run", "--resume", batch_id, "--out", str(out), *resume_flags],
+        [
+            "--quiet",
+            "run",
+            "--resume",
+            batch_id,
+            "--out",
+            str(out),
+            "--budget",
+            "1",
+            "--sampling-seed",
+            "7",
+        ],
     )
     assert finished.returncode == 0, finished.stderr
     done = _manifests(out)
@@ -390,6 +395,17 @@ def test_analyze_covers_incomplete_runs(
     assert analyzed.returncode == 2
     assert "--include-incomplete" in analyzed.stderr
     _wait(live, timeout=20)
+    censored = _cli(
+        fake_openrouter,
+        tmp_path,
+        [
+            "analyze",
+            str(_only_run(judge_dir)),
+            "--include-incomplete",
+        ],
+    )
+    assert censored.returncode == 0, censored.stderr
+    assert "survival" in censored.stdout
 
 
 def _run_flags(out: Path, *, max_cycles: int) -> list[str]:

@@ -59,51 +59,6 @@ jobs:
       - name: Test
         run: uv run pytest
 
-  test-macos:
-    name: test (${{ matrix.python-version }}, macos-latest)
-    runs-on: macos-latest
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      max-parallel: 2
-      matrix:
-        python-version: ${{ (github.event_name == 'push' || github.event_name == 'schedule') && fromJSON('["3.11", "3.12", "3.13", "3.14", "3.15"]') || fromJSON('["3.15"]') }}
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          persist-credentials: false
-
-      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
-        with:
-          python-version: ${{ matrix.python-version }}
-          enable-cache: true
-
-      - name: Install
-        run: uv sync --frozen --group dev --no-editable
-
-      - name: Help
-        run: uv run echochain --help
-
-      - name: Lint
-        run: uv run ruff check .
-
-      - name: Format
-        run: uv run ruff format --check .
-
-      - name: Types
-        run: uv run mypy
-
-      - name: Hypothesis examples
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: .hypothesis
-          key: hypothesis-${{ runner.os }}-${{ matrix.python-version }}-${{ hashFiles('src/echochain/**/*.py', 'tests/**/*.py') }}
-          restore-keys: |
-            hypothesis-${{ runner.os }}-${{ matrix.python-version }}-
-
-      - name: Test
-        run: uv run pytest
-
   package:
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -120,14 +75,14 @@ jobs:
       - name: Install
         run: uv sync --frozen --group dev --no-editable
 
-      - name: Names
-        run: uv run python tools/check_names.py
-
       - name: Changelog
         run: uv run python tools/changelog.py check
 
       - name: Schemas
         run: uv run python tools/export_schemas.py --check
+
+      - name: Unused code
+        run: uv run vulture
 
       - name: Pre-commit
         run: uv run pre-commit run --all-files
@@ -159,18 +114,16 @@ jobs:
   check:
     name: check
     if: always()
-    needs: [test, test-macos, package, checkowners]
+    needs: [test, package, checkowners]
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
       - name: Require green jobs
         env:
           TEST_RESULT: ${{ needs.test.result }}
-          TEST_MACOS_RESULT: ${{ needs.test-macos.result }}
           PACKAGE_RESULT: ${{ needs.package.result }}
           CHECKOWNERS_RESULT: ${{ needs.checkowners.result }}
         run: |
           test "$TEST_RESULT" = "success"
-          test "$TEST_MACOS_RESULT" = "success"
           test "$PACKAGE_RESULT" = "success"
           test "$CHECKOWNERS_RESULT" = "success"

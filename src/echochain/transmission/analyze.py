@@ -9,20 +9,18 @@ from collections.abc import Sequence
 from pathlib import Path
 
 from echochain.records import read_manifest, read_rows
-from echochain.stats import percentile
+from echochain.stats import _DRAWS, _HIGH, _LOW, percentile
 from echochain.transmission.spec import (
     ProbeOutcome,
     ProbeRecord,
     SpecError,
     VariantRecord,
+    cell_key,
     read_experiment,
     read_probes,
     read_variants,
 )
 
-_DRAWS = 1000
-_LOW = 0.025
-_HIGH = 0.975
 _TRUE = frozenset({"true", "yes", "1"})
 _FALSE = frozenset({"false", "no", "0"})
 _SCORED = frozenset(
@@ -44,15 +42,16 @@ def analyze_experiment(directory: Path, *, out: Path | None = None) -> str:
     Returns:
         Tables as text.
     """
-    read_experiment(directory)
+    manifest = read_experiment(directory)
     probes = read_probes(directory)
     variants = read_variants(directory)
+    chain_dirs = manifest.chain_dirs
     if not probes:
         raise SpecError("experiment has no probes")
     transmission = _transmission_lines(probes, variants)
     collisions = _collision_lines(probes, variants)
     information = _information_lines(probes, variants)
-    fidelity = _fidelity_lines(directory, variants)
+    fidelity = _fidelity_lines(directory, variants, chain_dirs)
     text = "\n\n".join(
         (
             "transmission\n" + "\n".join(transmission),
@@ -518,7 +517,11 @@ def _information_lines(
     return lines
 
 
-def _fidelity_lines(directory: Path, variants: Sequence[VariantRecord]) -> list[str]:
+def _fidelity_lines(
+    directory: Path,
+    variants: Sequence[VariantRecord],
+    chain_dirs: dict[str, str],
+) -> list[str]:
     lines = ["condition\tvariant_id\tstep\tfidelity_vs_seed\trecovered"]
     probes = read_probes(directory)
     recovered = {
@@ -528,9 +531,16 @@ def _fidelity_lines(directory: Path, variants: Sequence[VariantRecord]) -> list[
         if row.receiver_condition == "transmitted"
     }
     for variant in variants:
-        if variant.chain_dir is None:
+        key = cell_key(
+            variant.group_id,
+            variant.variant_id,
+            variant.condition,
+            variant.repeat_index,
+        )
+        chain_name = chain_dirs.get(key, variant.chain_dir)
+        if chain_name is None:
             continue
-        chain = directory / "chains" / variant.chain_dir
+        chain = directory / "chains" / chain_name
         if not (chain / "manifest.json").is_file():
             continue
         read_manifest(chain)

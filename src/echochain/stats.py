@@ -5,62 +5,12 @@ import statistics
 from collections.abc import Sequence
 from dataclasses import dataclass
 
+_Z = 1.96
+_HALF = 0.5
+_ATTRACTOR_RUNS = 3
 _DRAWS = 1000
 _LOW = 0.025
 _HIGH = 0.975
-_Z = 1.96
-_HALF = 0.5
-_BASELINE_METRICS = (
-    "cosine_seed",
-    "cosine_prev",
-    "entail_seed_forward",
-    "entail_seed_backward",
-    "entail_prev_forward",
-    "entail_prev_backward",
-    "length_ratio",
-    "technical_survival",
-    "generic_share",
-)
-_METRICS = (
-    "claim_fidelity",
-    "claim_fidelity_vs_prev",
-    "contradiction_rate",
-    "fidelity_vs_seed",
-    "fidelity_vs_prev",
-    "anchored",
-    "anchored_vs_prev",
-    *_BASELINE_METRICS,
-)
-_PANELS = (
-    ("claim_fidelity", "claim fidelity", False),
-    ("cosine_seed", "cosine to the seed", False),
-    ("entail_seed_backward", "backward entailment", False),
-    ("technical_survival", "technical survival", False),
-    ("generic_share", "generic share", False),
-    ("length_ratio", "length ratio", True),
-)
-_ATTRACTOR_METRICS = ("generic_share", "length_ratio")
-_ATTRACTOR_RUNS = 3
-_ENDPOINTS = 2
-_COLORS = ("#1f4e79", "#b85c38", "#2f6f4e", "#6b4c9a")
-_CURVE_HEADER = (
-    "condition",
-    "step",
-    "metric",
-    "count",
-    "mean",
-    "ci_low",
-    "ci_high",
-)
-_FIELD = {
-    "claim_fidelity": "claim_fidelity",
-    "claim_fidelity_vs_prev": "prev_claim_fidelity",
-    "contradiction_rate": "contradiction_rate",
-    "fidelity_vs_seed": "fidelity_vs_seed",
-    "fidelity_vs_prev": "fidelity_vs_prev",
-    "anchored": "anchored",
-    "anchored_vs_prev": "anchored_vs_prev",
-}
 
 
 class AnalyzeError(RuntimeError):
