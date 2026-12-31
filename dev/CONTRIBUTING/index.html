@@ -601,10 +601,56 @@
 <h1 id="contributing">Contributing<a class="headerlink" href="#contributing" title="Permanent link">&para;</a></h1>
 <h2 id="setup">Setup<a class="headerlink" href="#setup" title="Permanent link">&para;</a></h2>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a>uv<span class="w"> </span>sync<span class="w"> </span>--group<span class="w"> </span>dev
-<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest
-<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uv<span class="w"> </span>run<span class="w"> </span>pre-commit<span class="w"> </span>run<span class="w"> </span>--all-files
+<a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a>uv<span class="w"> </span>run<span class="w"> </span>pre-commit<span class="w"> </span>install
+<a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a>uv<span class="w"> </span>run<span class="w"> </span>pytest
+<a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a>uv<span class="w"> </span>run<span class="w"> </span>pre-commit<span class="w"> </span>run<span class="w"> </span>--all-files
 </code></pre></div>
+<p><code>uv run pre-commit install</code> writes the git hooks once after clone. After that, <code>git commit</code> runs those hooks. <code>uv run pre-commit run --all-files</code> runs the same checks without committing. <code>make hooks</code> is the POSIX alias for the install step.</p>
+<p><code>make</code> lists short aliases for those commands. <code>make check</code> runs pytest, ruff, format check, mypy, and Vulture. The recipes expect a POSIX shell. On Windows, run the <code>uv</code> commands, or use Git Bash. CI still calls <code>uv</code> directly.</p>
+<table>
+<thead>
+<tr>
+<th>Command</th>
+<th>What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><code>uv run pre-commit install</code></td>
+<td>install the git hooks</td>
+</tr>
+<tr>
+<td><code>uv run pre-commit run --all-files</code></td>
+<td>run the hooks on the whole tree</td>
+</tr>
+<tr>
+<td><code>uv run pytest</code></td>
+<td>the whole suite</td>
+</tr>
+<tr>
+<td><code>uv run ruff check .</code></td>
+<td>lint</td>
+</tr>
+<tr>
+<td><code>uv run ruff format .</code></td>
+<td>format</td>
+</tr>
+<tr>
+<td><code>uv run mypy</code></td>
+<td>types, <code>--strict</code> from <code>pyproject.toml</code></td>
+</tr>
+<tr>
+<td><code>uv run vulture</code></td>
+<td>unused code in <code>src</code>, <code>tests</code>, and <code>tools</code></td>
+</tr>
+<tr>
+<td><code>uv build</code></td>
+<td>produce the sdist and wheel in <code>dist/</code></td>
+</tr>
+</tbody>
+</table>
 <p>Tests call the client through an <code>httpx2.MockTransport</code>. CLI recovery tests use a local fake OpenRouter server. A live cycle is <code>tools/smoke.sh</code>, and it skips when <code>OPENROUTER_API_KEY</code> is unset.</p>
+<p>CI runs pytest on Ubuntu for Python 3.11 to 3.15 plus Windows. Pull requests use Windows on 3.15. Pushes to <code>main</code> and the weekly schedule run Windows for every Python. macOS runners currently queue and cancel before any step starts, so CI leaves them out until they provision reliably. The package still supports macOS.</p>
 <p>The documentation site uses the <code>docs</code> group:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a>uv<span class="w"> </span>sync<span class="w"> </span>--group<span class="w"> </span>docs<span class="w"> </span><span class="o">&amp;&amp;</span><span class="w"> </span>uv<span class="w"> </span>run<span class="w"> </span>mkdocs<span class="w"> </span>build<span class="w"> </span>--strict
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a>uv<span class="w"> </span>run<span class="w"> </span>mkdocs<span class="w"> </span>serve
@@ -646,7 +692,7 @@
 <li>Push the tag. The workflow builds, publishes, creates the GitHub release, and deploys that docs version.</li>
 </ol>
 <h2 id="markdown">Markdown<a class="headerlink" href="#markdown" title="Permanent link">&para;</a></h2>
-<p>Keep a changelog entry to one sentence, one line, and 140 characters.</p>
+<p>Keep a changelog entry to one sentence, one line, and 140 characters. Record user-facing changes only.</p>
 
 
 

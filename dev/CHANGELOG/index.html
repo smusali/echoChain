@@ -721,6 +721,7 @@ and this project uses <a href="https://semver.org/spec/v2.0.0.html">semantic ver
 <ul>
 <li><code>analyze</code> refuses a running run or a run that ended on an error unless <code>--include-incomplete</code> is set.</li>
 <li>Live examples use <code>--max-cycles 2</code> so a fidelity round trip can finish.</li>
+<li><code>transmit --resume</code> keeps the stored transform and judge temperatures.</li>
 </ul>
 <h3 id="fixed">Fixed<a class="headerlink" href="#fixed" title="Permanent link">&para;</a></h3>
 <ul>
@@ -729,13 +730,8 @@ and this project uses <a href="https://semver.org/spec/v2.0.0.html">semantic ver
 <li><code>analyze</code> accepts a run id under <code>--out</code>, prints tables by default, and writes <code>attractors.tsv</code> with <code>--out</code>.</li>
 <li>Export reports an empty <code>chain.jsonl</code> separately from a missing file and prefixes formula-leading CSV cells.</li>
 <li>A neural baseline fails before a batch file is written when the baseline extra is missing.</li>
-<li>The scheduled smoke job fails when <code>OPENROUTER_API_KEY</code> is unset and runs a two-step fidelity cycle.</li>
-<li>The tag workflow attests the published <code>dist</code> and deploys that docs version.</li>
-<li>The dependency audit runs weekly and includes the baseline extra.</li>
-<li>Pull request CI runs macOS and Windows on Python 3.15 and caps macOS parallelism at 2.</li>
 <li>A missing catalog price now requires <code>--yes</code> before a live run starts.</li>
 <li>Chat API failures now record <code>generation_error</code> and print one line instead of a traceback.</li>
-<li>The lockfile now pins <code>filelock</code> 4.3.0 so the dependency audit stays clean.</li>
 <li>A 429 or 402 now waits for <code>Retry-After</code> even when that wait exceeds the per-call deadline.</li>
 <li><code>--budget</code> estimates cost from catalog prices when <code>usage.cost</code> is missing and stops if cost is unknown.</li>
 <li><code>--resume</code> now reads a batch file whose unset optional settings are stored as null.</li>
