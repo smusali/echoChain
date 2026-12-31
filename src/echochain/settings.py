@@ -7,7 +7,7 @@ import tomllib
 from collections.abc import Mapping
 from dataclasses import Field, dataclass, field, fields, replace
 from pathlib import Path
-from typing import Literal, TypeVar
+from typing import TypeVar
 
 from echochain.coercion import (
     ConfigError,
@@ -61,7 +61,6 @@ _API_KEY_ENV = "OPENROUTER_API_KEY"
 _EXPORT_PREFIX = "export "
 _MIN_QUOTED_LENGTH = 2
 _SELECTORS = ("start", "seed")
-BaselineMode = Literal["off", "neural"]
 
 
 class MissingAPIKeyError(RuntimeError):

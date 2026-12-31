@@ -16,6 +16,7 @@ and this project uses [semantic versioning](https://semver.org/spec/v2.0.0.html)
 
 - `analyze` refuses a running run or a run that ended on an error unless `--include-incomplete` is set.
 - Live examples use `--max-cycles 2` so a fidelity round trip can finish.
+- `transmit --resume` keeps the stored transform and judge temperatures.
 
 ### Fixed
 
@@ -24,13 +25,8 @@ and this project uses [semantic versioning](https://semver.org/spec/v2.0.0.html)
 - `analyze` accepts a run id under `--out`, prints tables by default, and writes `attractors.tsv` with `--out`.
 - Export reports an empty `chain.jsonl` separately from a missing file and prefixes formula-leading CSV cells.
 - A neural baseline fails before a batch file is written when the baseline extra is missing.
-- The scheduled smoke job fails when `OPENROUTER_API_KEY` is unset and runs a two-step fidelity cycle.
-- The tag workflow attests the published `dist` and deploys that docs version.
-- The dependency audit runs weekly and includes the baseline extra.
-- Pull request CI runs macOS and Windows on Python 3.15 and caps macOS parallelism at 2.
 - A missing catalog price now requires `--yes` before a live run starts.
 - Chat API failures now record `generation_error` and print one line instead of a traceback.
-- The lockfile now pins `filelock` 4.3.0 so the dependency audit stays clean.
 - A 429 or 402 now waits for `Retry-After` even when that wait exceeds the per-call deadline.
 - `--budget` estimates cost from catalog prices when `usage.cost` is missing and stops if cost is unknown.
 - `--resume` now reads a batch file whose unset optional settings are stored as null.

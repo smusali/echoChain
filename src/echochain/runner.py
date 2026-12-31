@@ -57,7 +57,7 @@ from echochain.records import (
     StopRule,
     Temperatures,
     TerminationReason,
-    finished_reason,
+    _closed,
     make_run_dir,
     prepare_resume,
     read_manifest,
@@ -76,9 +76,6 @@ from echochain.settings import (
 )
 
 _BATCH_SUFFIX = ".batch.json"
-_RESUMABLE = frozenset(
-    {TerminationReason.interrupted, TerminationReason.insufficient_credits}
-)
 
 
 class RunError(RuntimeError):
@@ -536,7 +533,10 @@ def _tuned(settings: Settings, manifest: Manifest) -> Settings:
 def _scorer(settings: Settings, manifest: Manifest | None) -> TextScorer:
     neural = settings.baseline == "neural"
     if manifest is not None:
-        neural = manifest.baseline.embedding_model is not None
+        pins = manifest.baseline
+        neural = pins.embedding_model is not None and pins.nli_model is not None
+        if neural and (pins.embedding_revision is None or pins.nli_revision is None):
+            raise RunError("neural manifest is missing a model revision")
     if neural:
         return load_scorer()
     return lexical_scorer()
@@ -560,17 +560,6 @@ def _previous(rows: tuple[Row, ...]) -> str | None:
 
 def _stops(reason: TerminationReason) -> bool:
     return reason not in {TerminationReason.max_cycles, TerminationReason.threshold}
-
-
-def _closed(manifest: Manifest) -> bool:
-    if manifest.status == RunStatus.failed:
-        return False
-    if finished_reason(manifest.termination_reason):
-        return True
-    return (
-        manifest.status == RunStatus.finished
-        and manifest.termination_reason not in _RESUMABLE
-    )
 
 
 def _index_runs(root: Path, batch_id: str) -> dict[tuple[str, str, int], Path]:

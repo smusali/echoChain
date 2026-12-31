@@ -17,10 +17,6 @@ _FILES = (
 )
 
 
-class PromptError(RuntimeError):
-    pass
-
-
 def render_text(template: Template, **values: str | None) -> str:
     """Render one template.
 

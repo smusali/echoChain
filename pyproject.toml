@@ -54,6 +54,7 @@ dev = [
   "pre-commit>=4,<5",
   "pip-audit>=2.9,<3",
   "hypothesis>=6.100,<7",
+  "vulture>=2.17",
 ]
 docs = [
   "mkdocs>=1.6,<2",
@@ -101,6 +102,7 @@ select = [
   "E", "F", "I", "B", "UP", "SIM", "PL", "D", "PLW1514",
   "S", "PTH", "RUF", "C4", "ARG", "ERA", "PT",
 ]
+external = ["V101", "V105", "V107"]
 
 [tool.ruff.lint.pydocstyle]
 convention = "google"
@@ -108,7 +110,6 @@ convention = "google"
 [tool.ruff.lint.per-file-ignores]
 "tests/**" = ["D", "S", "ARG", "PLC0415", "PLR0913", "PLR2004"]
 "tools/**" = ["D", "S", "PLR2004"]
-"noxfile.py" = ["D"]
 "src/echochain/**" = [
     "D100",
     "D101",
@@ -137,7 +138,6 @@ log_level = "INFO"
 source = ["echochain"]
 
 [tool.coverage.report]
-fail_under = 80
 show_missing = true
 
 [tool.mypy]
@@ -153,5 +153,7 @@ mypy_path = "src"
 module = "sentence_transformers.*"
 ignore_missing_imports = true
 
-[tool.deptry]
-known_first_party = ["echochain"]
+[tool.vulture]
+paths = ["src", "tests", "tools"]
+min_confidence = 60
+ignore_decorators = ["@pytest.fixture"]

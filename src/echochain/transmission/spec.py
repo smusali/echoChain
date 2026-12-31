@@ -24,29 +24,6 @@ EXPERIMENT_SCHEMA = "1"
 VARIANT_CAP = 64
 _SWAP_MIN = 2
 CONTROL_NAMES = ("full-source", "no-message", "swapped-message")
-RECEIVER_CONDITIONS = ("transmitted", *CONTROL_NAMES)
-SCORERS = (
-    "exact_integer",
-    "exact_number",
-    "exact_categorical",
-    "exact_boolean",
-    "structured",
-    "temporal",
-    "semantic",
-)
-VARIABLE_TYPES = ("integer", "number", "categorical", "boolean", "temporal")
-INFORMATION_TYPES = (
-    "number",
-    "temporal",
-    "relation",
-    "negation",
-    "condition",
-    "exception",
-    "uncertainty",
-    "task_state",
-    "logic",
-)
-SCENARIOS = ("controlled", "knowledge-conflict")
 _PLACEHOLDER = re.compile(r"\{\{\s*([A-Za-z_][A-Za-z0-9_]*)\s*\}\}")
 _ENV = Environment(undefined=StrictUndefined, autoescape=False)  # noqa: S701
 _T = TypeVar("_T", bound=BaseModel)
@@ -63,11 +40,6 @@ class ProbeOutcome(StrEnum):
     malformed = "malformed"
     missing = "missing"
     failed = "failed"
-
-
-class ProbeStatus(StrEnum):
-    answered = "answered"
-    unknown = "unknown"
 
 
 Scenario = Literal["controlled", "knowledge-conflict"]
@@ -93,13 +65,10 @@ ScorerName = Literal[
     "semantic",
 ]
 ControlName = Literal["full-source", "no-message", "swapped-message"]
-ReceiverCondition = Literal[
-    "transmitted", "full-source", "no-message", "swapped-message"
-]
 
 
 class _Model(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid")  # noqa: V107
 
 
 class ExperimentManifest(_Model):
@@ -407,7 +376,19 @@ def read_experiment(directory: Path) -> ExperimentManifest:
     path = directory / "experiment.json"
     if not path.is_file():
         raise SpecError("experiment.json was not found")
-    return ExperimentManifest.model_validate_json(path.read_text(encoding="utf-8"))
+    manifest = ExperimentManifest.model_validate_json(path.read_text(encoding="utf-8"))
+    if manifest.schema_version != EXPERIMENT_SCHEMA:
+        raise SpecError(f"unsupported experiment schema {manifest.schema_version}")
+    if manifest.scorer_version != SCORER_VERSION:
+        raise SpecError(f"unsupported scorer version {manifest.scorer_version}")
+    if not manifest.python or not manifest.started_at or not manifest.seed_ids:
+        raise SpecError("experiment.json is missing stored experiment metadata")
+    if manifest.status == RunStatus.running:
+        if manifest.ended_at is not None:
+            raise SpecError("running experiment has an end time")
+    elif manifest.ended_at is None:
+        raise SpecError("stopped experiment has no end time")
+    return manifest
 
 
 def write_experiment(directory: Path, manifest: ExperimentManifest) -> None:
@@ -419,11 +400,13 @@ def read_variants(directory: Path) -> tuple[VariantRecord, ...]:
 
 
 def read_probes(directory: Path) -> tuple[ProbeRecord, ...]:
-    return _read_jsonl(directory / "probes.jsonl", ProbeRecord)
-
-
-def read_controls(directory: Path) -> tuple[ControlRecord, ...]:
-    return _read_jsonl(directory / "controls.jsonl", ControlRecord)
+    rows = _read_jsonl(directory / "probes.jsonl", ProbeRecord)
+    for row in rows:
+        if not row.timestamp:
+            raise SpecError("probes.jsonl is missing a timestamp")
+        if row.receiver_condition == "swapped-message" and not row.donor_variant_id:
+            raise SpecError("swapped-message probe is missing a donor variant")
+    return rows
 
 
 def append_jsonl(path: Path, model: BaseModel) -> None:

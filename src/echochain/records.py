@@ -10,6 +10,7 @@ from datetime import UTC, datetime
 from enum import StrEnum
 from pathlib import Path
 from types import TracebackType
+from typing import Protocol
 
 from pydantic import BaseModel, ConfigDict
 
@@ -81,7 +82,12 @@ class EmptySeedError(RuntimeError):
 
 
 class _Model(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="forbid")  # noqa: V107
+
+
+class _Closable(Protocol):
+    status: RunStatus
+    termination_reason: TerminationReason | None
 
 
 class ClaimRecord(_Model):
@@ -318,7 +324,11 @@ def read_manifest(directory: Path) -> Manifest:
     path = directory / "manifest.json"
     if not path.is_file():
         raise RunDataError("manifest.json was not found")
-    return Manifest.model_validate_json(path.read_text(encoding="utf-8"))
+    manifest = Manifest.model_validate_json(path.read_text(encoding="utf-8"))
+    _check_manifest_times(manifest)
+    if not manifest.python or not manifest.started_at or not manifest.requested_models:
+        raise RunDataError("manifest.json is missing stored run metadata")
+    return manifest
 
 
 def read_rows(directory: Path) -> tuple[Row, ...]:
@@ -331,7 +341,10 @@ def read_rows(directory: Path) -> tuple[Row, ...]:
         if line.strip() == "":
             continue
         try:
-            rows.append(Row.model_validate_json(line))
+            row = Row.model_validate_json(line)
+            if not row.timestamp:
+                raise RunDataError(f"chain.jsonl:{number} is missing a timestamp")
+            rows.append(row)
         except ValueError as exc:
             raise RunDataError(f"chain.jsonl:{number} is not a row") from exc
     return tuple(rows)
@@ -360,7 +373,8 @@ def prepare_resume(directory: Path) -> ResumeState:
         next_step = 1
         spent = 0.0
     manifest.status = RunStatus.running
-    manifest.ended_at = None
+    if manifest.ended_at is not None:
+        manifest.ended_at = None
     manifest.error = None
     manifest.termination_reason = None
     return ResumeState(manifest, manifest.seed_text, current, next_step, spent, rows)
@@ -417,7 +431,7 @@ class Recorder:
         self,
         exc_type: type[BaseException] | None,
         exc_val: BaseException | None,
-        exc_tb: TracebackType | None,
+        _exc_tb: TracebackType | None,
     ) -> None:
         try:
             if exc_type is not None and self.manifest.status == RunStatus.running:
@@ -508,7 +522,7 @@ class Recorder:
         write_manifest(self._directory / "manifest.json", self.manifest)
 
 
-def _closed(manifest: Manifest) -> bool:
+def _closed(manifest: _Closable) -> bool:
     if manifest.status == RunStatus.failed:
         return False
     if finished_reason(manifest.termination_reason):
@@ -517,6 +531,15 @@ def _closed(manifest: Manifest) -> bool:
         manifest.status == RunStatus.finished
         and manifest.termination_reason not in _RESUMABLE
     )
+
+
+def _check_manifest_times(manifest: Manifest) -> None:
+    if manifest.status == RunStatus.running:
+        if manifest.ended_at is not None:
+            raise RunDataError("running run has an end time")
+        return
+    if manifest.ended_at is None:
+        raise RunDataError("stopped run has no end time")
 
 
 def _spent(rows: tuple[Row, ...]) -> float:

@@ -15,7 +15,7 @@ from echochain.prompts import (
     Q_TO_A,
     render_text,
 )
-from echochain.records import ScoreKind, StopName
+from echochain.records import Phase, ScoreKind, StopName
 from echochain.settings import ROTATING_MODELS, TRANSFORM_TEMPERATURE
 
 PromptKind = Literal["telephone", "identity", "paraphrase"]
@@ -156,12 +156,12 @@ def model_for(schedule: str, models: Sequence[str], step: int) -> str:
 
 def phase_for(prompts: PromptKind, step: int) -> str:
     if prompts == "identity":
-        return "identity"
+        return Phase.identity
     if prompts == "paraphrase":
-        return "paraphrase"
+        return Phase.paraphrase
     if step % 2:
-        return "a2q"
-    return "q2a"
+        return Phase.a2q
+    return Phase.q2a
 
 
 def planned_calls(prompts: PromptKind, steps: int, panel: int) -> int:
@@ -177,17 +177,17 @@ def planned_calls(prompts: PromptKind, steps: int, panel: int) -> int:
 
 
 def score_kind(phase: str) -> ScoreKind:
-    if phase == "a2q":
+    if phase == Phase.a2q:
         return ScoreKind.answerability
     return ScoreKind.fidelity
 
 
 def render_transform(phase: str, current: str) -> str:
-    if phase == "a2q":
+    if phase == Phase.a2q:
         return render_text(A_TO_Q, answer=current)
-    if phase == "q2a":
+    if phase == Phase.q2a:
         return render_text(Q_TO_A, question=current)
-    if phase == "identity":
+    if phase == Phase.identity:
         return render_text(IDENTITY_TMPL, text=current)
     return render_text(PARAPHRASE_TMPL, text=current)
 
