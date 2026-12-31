@@ -208,6 +208,9 @@ tempCodeRunnerFile.py
 # Ruff stuff:
 .ruff_cache/
 
+# rumdl cache
+.rumdl_cache/
+
 # PyPI configuration file
 .pypirc
 
