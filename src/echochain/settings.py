@@ -35,12 +35,16 @@ ROTATING_MODELS = (
 )
 JUDGE_MODEL = "openai/gpt-4.1-mini"
 JUDGE_SAMPLES = 3
+JUDGE_SAMPLES_MAX = 99
 JUDGE_TEMPERATURE = 0.5
 TRANSFORM_TEMPERATURE = 0.3
 TOP_P = 1.0
 MAX_CYCLES = 30
 MAX_TOKENS = 1024
 STOP_SCORE = 2.0
+STOP_SCORE_MIN = 1.0
+STOP_SCORE_MAX = 10.0
+SAMPLING_SEED_MAX = 2**31 - 1
 STOP_CONSECUTIVE = 0
 CALL_DEADLINE_SECONDS = 60.0
 OPENROUTER_API_BASE = "https://openrouter.ai/api/v1"
@@ -143,7 +147,8 @@ class Settings:
     )
     judge_samples: int = _setting(
         JUDGE_SAMPLES, "int", "ECHOCHAIN_JUDGE_SAMPLES",
-        flag="--judge-samples", help_text="Samples per judge.", minimum=1,
+        flag="--judge-samples", help_text="Samples per judge.",
+        minimum=1, maximum=JUDGE_SAMPLES_MAX,
     )
     judge_temperature: float = _setting(
         JUDGE_TEMPERATURE, "float", "ECHOCHAIN_JUDGE_TEMPERATURE",
@@ -166,6 +171,7 @@ class Settings:
     stop_score: float = _setting(
         STOP_SCORE, "float", "ECHOCHAIN_STOP_SCORE",
         flag="--stop-score", help_text="Low fidelity threshold.",
+        minimum=STOP_SCORE_MIN, maximum=STOP_SCORE_MAX,
     )
     stop_consecutive: int = _setting(
         STOP_CONSECUTIVE, "int", "ECHOCHAIN_STOP_CONSECUTIVE",
@@ -204,7 +210,8 @@ class Settings:
     )
     sampling_seed: int | None = _setting(
         None, "optional_int", "ECHOCHAIN_SAMPLING_SEED",
-        flag="--sampling-seed", help_text="Base sampling seed.", minimum=1,
+        flag="--sampling-seed", help_text="Base sampling seed.",
+        minimum=1, maximum=SAMPLING_SEED_MAX,
     )
     top_p: float = _setting(
         TOP_P, "float", "ECHOCHAIN_TOP_P",
@@ -492,6 +499,8 @@ def _field(name: str) -> Field[Settings]:
 def _decode(key: str, value: object, source: str, path: Path | None) -> object:
     meta = _field(key).metadata
     kind = str(meta["kind"])
+    if kind.startswith("optional_") and value is None:
+        return None
     if kind == "strings":
         return _string_list(source, key, value)
     if kind == "pins":
@@ -503,12 +512,8 @@ def _decode(key: str, value: object, source: str, path: Path | None) -> object:
     if kind == "path":
         return _decode_path(source, key, value, path)
     if kind == "optional_path":
-        if value is None:
-            return None
         return _decode_path(source, key, value, path)
     if kind == "optional_str":
-        if value is None:
-            return None
         if key == "start":
             return _loose(source, key, value)
         return _plain(source, key, value)
@@ -565,8 +570,17 @@ def _dotenv_value(path: Path, name: str) -> str:
         key, separator, value = line.partition("=")
         if separator == "" or key.strip() != name:
             continue
-        return _unquote(value.strip())
+        return _unquote(_strip_inline_comment(value.strip()))
     return ""
+
+
+def _strip_inline_comment(value: str) -> str:
+    if value[:1] in {'"', "'"}:
+        return value
+    for index in range(1, len(value)):
+        if value[index] == "#" and value[index - 1].isspace():
+            return value[:index].rstrip()
+    return value
 
 
 def _unquote(value: str) -> str:

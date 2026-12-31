@@ -5,7 +5,13 @@ from pathlib import Path
 import pytest
 
 from echochain.coercion import ConfigError
-from echochain.settings import resolve_settings
+from echochain.settings import (
+    default_settings,
+    load_api_key,
+    resolve_settings,
+    settings_from_payload,
+    settings_payload,
+)
 
 
 def test_precedence_int_float_list_path_pins_and_start(tmp_path: Path) -> None:
@@ -66,3 +72,47 @@ def test_shared_family_is_rejected() -> None:
             overrides={"models": ["openai/a"], "judge": ["openai/b"]},
             environ={},
         )
+
+
+def test_settings_payload_round_trip() -> None:
+    defaults = default_settings()
+    restored = settings_from_payload(settings_payload(defaults), source="payload")
+    assert restored == defaults
+    chosen = resolve_settings(
+        overrides={
+            "models": ["vendor-a/model"],
+            "judge": ["vendor-b/judge"],
+            "budget": 1.5,
+            "sampling_seed": 7,
+            "start": "inline seed",
+        },
+        environ={},
+    )
+    again = settings_from_payload(settings_payload(chosen), source="payload")
+    assert again == chosen
+
+
+def test_stop_score_seed_and_samples_stay_in_range() -> None:
+    with pytest.raises(ConfigError, match="stop_score must be at least"):
+        resolve_settings(overrides={"stop_score": -3}, environ={})
+    with pytest.raises(ConfigError, match="stop_score is above the allowed maximum"):
+        resolve_settings(overrides={"stop_score": 50}, environ={})
+    with pytest.raises(ConfigError, match="sampling_seed is above the allowed maximum"):
+        resolve_settings(
+            overrides={"sampling_seed": 99999999999999999999},
+            environ={},
+        )
+    with pytest.raises(ConfigError, match="judge_samples is above the allowed maximum"):
+        resolve_settings(overrides={"judge_samples": 101}, environ={})
+
+
+def test_dotenv_strips_an_unquoted_comment(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.delenv("OPENROUTER_API_KEY", raising=False)
+    path = tmp_path / ".env"
+    path.write_text(
+        "OPENROUTER_API_KEY=sk-or-v1-abc123  # personal key\n",
+        encoding="utf-8",
+    )
+    assert load_api_key(path) == "sk-or-v1-abc123"

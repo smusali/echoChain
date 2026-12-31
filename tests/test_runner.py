@@ -52,11 +52,18 @@ def test_resume_keeps_claim_fidelity(tmp_path: Path, seed_file: Path) -> None:
 
 def test_batch_resume(tmp_path: Path) -> None:
     gate, _calls = transport(stop_after=0)
-    settings = settings_for(tmp_path, start="Redis uses epoll", repeats=2)
+    settings = settings_for(
+        tmp_path,
+        start="Redis uses epoll",
+        repeats=2,
+        budget=None,
+        sampling_seed=None,
+    )
     interrupted = execute(settings, yes=True, transport=gate)
     assert interrupted.reason.value == "interrupted"
     batch = next(tmp_path.glob("*.batch.json"))
-    finished = resume(str(batch), settings, transport=transport()[0])
+    batch_id = batch.name.removesuffix(".batch.json")
+    finished = resume(batch_id, settings, transport=transport()[0])
     assert finished.reason.value == "max_cycles"
     manifests = list(tmp_path.glob("*/manifest.json"))
     assert len(manifests) == 2

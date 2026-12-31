@@ -26,10 +26,13 @@ def _bound_int(source: str, key: str, value: object, meta: Mapping[str, object])
     if isinstance(value, bool) or not isinstance(value, int):
         raise ConfigError(f"{source}: {key} must be an integer")
     minimum = meta.get("minimum")
+    maximum = meta.get("maximum")
     if isinstance(minimum, int | float) and value < minimum:
         if minimum == 0:
             raise ConfigError(f"{source}: {key} must be zero or greater")
         raise ConfigError(f"{source}: {key} must be at least {int(minimum)}")
+    if isinstance(maximum, int | float) and value > maximum:
+        raise ConfigError(f"{source}: {key} is above the allowed maximum")
     return value
 
 
@@ -43,7 +46,9 @@ def _bound_float(
         if meta.get("exclusive_min") and number <= minimum:
             raise ConfigError(f"{source}: {key} must be greater than {minimum}")
         if not meta.get("exclusive_min") and number < minimum:
-            raise ConfigError(f"{source}: {key} must be zero or greater")
+            if minimum == 0:
+                raise ConfigError(f"{source}: {key} must be zero or greater")
+            raise ConfigError(f"{source}: {key} must be at least {minimum}")
     if isinstance(maximum, int | float) and number > maximum:
         raise ConfigError(f"{source}: {key} is above the allowed maximum")
     return number
